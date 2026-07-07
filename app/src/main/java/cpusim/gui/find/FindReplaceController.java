@@ -8,10 +8,14 @@ package cpusim.gui.find;
  * the entire action rather than each replacement case at a time.
  */
 
-import com.sun.javafx.scene.control.behavior.TextInputControlBehavior;
-import com.sun.javafx.scene.control.skin.TextInputControlSkin;
+// import com.sun.javafx.scene.control.behavior.TextInputControlBehavior;
+// import com.sun.javafx.scene.control.skin.TextInputControlSkin;
 import cpusim.Mediator;
 import cpusim.gui.desktop.DesktopController;
+import java.io.IOException;
+import java.net.URL;
+import java.util.ArrayList;
+import java.util.ResourceBundle;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.event.EventHandler;
@@ -28,38 +32,42 @@ import javafx.stage.WindowEvent;
 import org.fxmisc.richtext.InlineStyleTextArea;
 import org.fxmisc.richtext.StyledTextArea;
 
-import java.io.IOException;
-import java.net.URL;
-import java.util.ArrayList;
-import java.util.ResourceBundle;
-
 public class FindReplaceController implements Initializable {
 
     /////////////// Fields ///////////////
 
     @FXML
     private TextField findTF;
+
     @FXML
     private TextField replaceWithTF;
+
     @FXML
     private Label statusLabel;
 
     @FXML
     private CheckBox caseSensitive;
+
     @FXML
     private CheckBox wholeWord;
+
     @FXML
     private RadioButton forwardRB;
+
     @FXML
     private RadioButton backwardRB;
+
     private ToggleGroup rbGroup;
 
     @FXML
     private Button replaceButton;
+
     @FXML
     private Button replaceAllButton;
+
     @FXML
     private Button findNextButton;
+
     @FXML
     private Button closeButton;
 
@@ -73,11 +81,30 @@ public class FindReplaceController implements Initializable {
 
     private ArrayList<int[]> instances;
 
-    private static final char[] WORD_SEPARATORS = {' ', '\t', '\n',
-            '\r', '\f', '.', ',', ':',
-            '-', '(', ')', '[', ']', '{',
-            '}', '<', '>', '/', '|',
-            '\\', '\'', '\"'};
+    private static final char[] WORD_SEPARATORS = {
+        ' ',
+        '\t',
+        '\n',
+        '\r',
+        '\f',
+        '.',
+        ',',
+        ':',
+        '-',
+        '(',
+        ')',
+        '[',
+        ']',
+        '{',
+        '}',
+        '<',
+        '>',
+        '/',
+        '|',
+        '\\',
+        '\'',
+        '\"',
+    };
 
     /////////////// Constructor and Initializer ///////////////
 
@@ -113,8 +140,7 @@ public class FindReplaceController implements Initializable {
         if (ta == null) {
             statusLabel.setText("No text area selected.");
             return;
-        }
-        else if (ta.getCaretPosition() != ta.getAnchor()) {
+        } else if (ta.getCaretPosition() != ta.getAnchor()) {
             int pos = Math.min(ta.getCaretPosition(), ta.getAnchor());
             replaceAnchorToCaretWith(replaceWithTF.getText());
             ta.positionCaret(pos);
@@ -139,15 +165,19 @@ public class FindReplaceController implements Initializable {
             // New code (December 2013) - start (by Nick, Devon, and Jon)
 
             //get text area of the current tab
-            InlineStyleTextArea ta = (InlineStyleTextArea) desktop.getTextTabPane()
-                    .getSelectionModel(
-            ).getSelectedItem().getContent();
+            InlineStyleTextArea ta = (InlineStyleTextArea) desktop
+                .getTextTabPane()
+                .getSelectionModel()
+                .getSelectedItem()
+                .getContent();
             //get the system clipboard
             Clipboard clipboard = Clipboard.getSystemClipboard();
 
             //get the old content on the clipboard
-            DataFormat df = (DataFormat) (clipboard.getContentTypes().toArray()[0]);
-            Object oldClipboardValue = (clipboard.getContent(df));
+            DataFormat df = (DataFormat) clipboard
+                .getContentTypes()
+                .toArray()[0];
+            Object oldClipboardValue = clipboard.getContent(df);
 
             //put the old content into a ClipboardContent Object
             ClipboardContent oldContent = new ClipboardContent();
@@ -181,8 +211,7 @@ public class FindReplaceController implements Initializable {
             if (instances.size() == 0) {
                 statusLabel.setText("Text not found.");
                 return;
-            }
-            else if (instances.size() == 1) {
+            } else if (instances.size() == 1) {
                 ta.selectRange(instances.get(0)[0], instances.get(0)[1]);
                 return;
             }
@@ -198,14 +227,18 @@ public class FindReplaceController implements Initializable {
                 pos = (pos + direction + length) % length;
                 for (int i = 0; i < instances.size(); i++) {
                     if (instances.get(i)[0] == pos) {
-                        if ((searchForward && pos < start) ||
-                                (!searchForward && pos > start)) {
+                        if (
+                            (searchForward && pos < start) ||
+                            (!searchForward && pos > start)
+                        ) {
                             statusLabel.setText("Wrapped.");
-                        }
-                        else {
+                        } else {
                             statusLabel.setText("");
                         }
-                        ta.selectRange(instances.get(i)[0], instances.get(i)[1]);
+                        ta.selectRange(
+                            instances.get(i)[0],
+                            instances.get(i)[1]
+                        );
                         return;
                     }
                 }
@@ -218,7 +251,7 @@ public class FindReplaceController implements Initializable {
      * Called when the Close button is clicked.
      */
     public void onCloseButtonClicked() {
-        ((Stage) (closeButton.getScene().getWindow())).close();
+        ((Stage) closeButton.getScene().getWindow()).close();
     }
 
     /////////////// Initialize Helpers ///////////////
@@ -231,41 +264,40 @@ public class FindReplaceController implements Initializable {
         statusLabel.setText("");
 
         findTF.setOnKeyReleased(
-                new EventHandler<KeyEvent>() {
-                    @Override
-                    public void handle(KeyEvent event) {
-                        if (event.getCode().equals(KeyCode.ENTER)) {
-                            if (!shiftPressed) {
+            new EventHandler<KeyEvent>() {
+                @Override
+                public void handle(KeyEvent event) {
+                    if (event.getCode().equals(KeyCode.ENTER)) {
+                        if (!shiftPressed) {
+                            onFindNextButtonClicked();
+                        } else {
+                            if (forwardRB.isSelected()) {
+                                backwardRB.selectedProperty().set(true);
                                 onFindNextButtonClicked();
-                            }
-                            else {
-                                if (forwardRB.isSelected()) {
-                                    backwardRB.selectedProperty().set(true);
-                                    onFindNextButtonClicked();
-                                    forwardRB.selectedProperty().set(true);
-                                }
-                                else {
-                                    forwardRB.selectedProperty().set(true);
-                                    onFindNextButtonClicked();
-                                    backwardRB.selectedProperty().set(true);
-                                }
+                                forwardRB.selectedProperty().set(true);
+                            } else {
+                                forwardRB.selectedProperty().set(true);
+                                onFindNextButtonClicked();
+                                backwardRB.selectedProperty().set(true);
                             }
                         }
-                        else if (event.getCode().equals(KeyCode.SHIFT)) {
-                            shiftPressed = false;
-                        }
+                    } else if (event.getCode().equals(KeyCode.SHIFT)) {
+                        shiftPressed = false;
                     }
-                });
+                }
+            }
+        );
 
         findTF.setOnKeyPressed(
-                new EventHandler<KeyEvent>() {
-                    @Override
-                    public void handle(KeyEvent event) {
-                        if (event.getCode().equals(KeyCode.SHIFT)) {
-                            shiftPressed = true;
-                        }
+            new EventHandler<KeyEvent>() {
+                @Override
+                public void handle(KeyEvent event) {
+                    if (event.getCode().equals(KeyCode.SHIFT)) {
+                        shiftPressed = true;
                     }
-                });
+                }
+            }
+        );
     }
 
     /**
@@ -277,34 +309,48 @@ public class FindReplaceController implements Initializable {
         forwardRB.setToggleGroup(rbGroup);
         backwardRB.setToggleGroup(rbGroup);
 
-        backwardRB.selectedProperty().addListener(new ChangeListener<Boolean>() {
-            @Override
-            public void changed(ObservableValue<? extends Boolean> arg0,
-                                Boolean oldValue, Boolean newValue) {
-                searchForward = !(newValue.booleanValue());
+        backwardRB.selectedProperty().addListener(
+            new ChangeListener<Boolean>() {
+                @Override
+                public void changed(
+                    ObservableValue<? extends Boolean> arg0,
+                    Boolean oldValue,
+                    Boolean newValue
+                ) {
+                    searchForward = !newValue.booleanValue();
+                }
             }
-        });
+        );
 
-        caseSensitive.selectedProperty().addListener(new ChangeListener<Boolean>() {
-            @Override
-            public void changed(ObservableValue<? extends Boolean> observable,
-                                Boolean oldValue, Boolean newValue) {
-                capsSensitive = newValue.booleanValue();
+        caseSensitive.selectedProperty().addListener(
+            new ChangeListener<Boolean>() {
+                @Override
+                public void changed(
+                    ObservableValue<? extends Boolean> observable,
+                    Boolean oldValue,
+                    Boolean newValue
+                ) {
+                    capsSensitive = newValue.booleanValue();
+                }
             }
-        });
+        );
 
-        wholeWord.selectedProperty().addListener(new ChangeListener<Boolean>() {
-            @Override
-            public void changed(ObservableValue<? extends Boolean> observable,
-                                Boolean oldValue, Boolean newValue) {
-                matchWholeWord = newValue.booleanValue();
+        wholeWord.selectedProperty().addListener(
+            new ChangeListener<Boolean>() {
+                @Override
+                public void changed(
+                    ObservableValue<? extends Boolean> observable,
+                    Boolean oldValue,
+                    Boolean newValue
+                ) {
+                    matchWholeWord = newValue.booleanValue();
+                }
             }
-        });
+        );
 
         forwardRB.selectedProperty().set(true);
         backwardRB.selectedProperty().set(true);
         forwardRB.selectedProperty().set(true);
-
     }
 
     /////////////// More Helpers ///////////////
@@ -322,8 +368,7 @@ public class FindReplaceController implements Initializable {
         if (key.length() == 0) {
             statusLabel.setText("No text entered.");
             return false;
-        }
-        else if (validAreaToSearch() == null) {
+        } else if (validAreaToSearch() == null) {
             statusLabel.setText("No text area selected.");
             return false;
         }
@@ -394,8 +439,8 @@ public class FindReplaceController implements Initializable {
         DataFormat df = null;
         Object oldVal = null;
         try {
-            df = (DataFormat) (clipboard.getContentTypes().toArray()[0]);
-            oldVal = (clipboard.getContent(df));
+            df = (DataFormat) clipboard.getContentTypes().toArray()[0];
+            oldVal = clipboard.getContent(df);
         } catch (Exception e) {
             setBack = false;
         }
@@ -410,7 +455,6 @@ public class FindReplaceController implements Initializable {
             oldContent.put(df, oldVal);
             clipboard.setContent(oldContent);
         }
-
     }
 
     /**
@@ -436,18 +480,19 @@ public class FindReplaceController implements Initializable {
 
         for (int i = 0; i < content.length() - key.length() + 1; i++) {
             if (content.substring(i, i + key.length()).equals(key)) {
-                int[] a = {i, i + key.length()};
+                int[] a = { i, i + key.length() };
                 if (!matchWholeWord) {
                     instances.add(a);
-                }
-                else {
+                } else {
                     boolean beforeIsSeparator = true;
                     boolean afterIsSeparator = true;
                     if (i > 0) {
                         beforeIsSeparator = isSeparator(content.charAt(i - 1));
                     }
                     if (i < content.length() - key.length()) {
-                        afterIsSeparator = isSeparator(content.charAt(i + key.length()));
+                        afterIsSeparator = isSeparator(
+                            content.charAt(i + key.length())
+                        );
                     }
                     if (beforeIsSeparator && afterIsSeparator) {
                         instances.add(a);
@@ -474,14 +519,14 @@ public class FindReplaceController implements Initializable {
     private ArrayList<int[]> removeOverlaps(ArrayList<int[]> arraylist) {
         if (arraylist.size() == 0 || arraylist.size() == 1) {
             return arraylist;
-        }
-        else if (arraylist.size() == 2) {
-            if (arraylist.get(0)[0] <= arraylist.get(0)[1] &&
-                    arraylist.get(0)[1] <= arraylist.get(1)[0] &&
-                    arraylist.get(1)[0] <= arraylist.get(1)[1]) {
+        } else if (arraylist.size() == 2) {
+            if (
+                arraylist.get(0)[0] <= arraylist.get(0)[1] &&
+                arraylist.get(0)[1] <= arraylist.get(1)[0] &&
+                arraylist.get(1)[0] <= arraylist.get(1)[1]
+            ) {
                 return arraylist;
-            }
-            else {
+            } else {
                 ArrayList<int[]> al = new ArrayList<int[]>();
                 al.add(arraylist.get(0));
                 return al;
@@ -495,15 +540,17 @@ public class FindReplaceController implements Initializable {
                     if (!(arraylist.get(i - 1)[1] > arraylist.get(i)[0])) {
                         ret.add(arraylist.get(i));
                     }
-                }
-                else {
-                    if (!(arraylist.get(i - 1)[1] > arraylist.get(i)[0] ||
-                            arraylist.get(i)[1] > arraylist.get(i + 1)[0])) {
+                } else {
+                    if (
+                        !(
+                            arraylist.get(i - 1)[1] > arraylist.get(i)[0] ||
+                            arraylist.get(i)[1] > arraylist.get(i + 1)[0]
+                        )
+                    ) {
                         ret.add(arraylist.get(i));
                     }
                 }
-            }
-            else {
+            } else {
                 ret.add(arraylist.get(i));
             }
         }
@@ -536,7 +583,7 @@ public class FindReplaceController implements Initializable {
      * Window.
      */
     public Stage getStage() {
-        return ((Stage) (closeButton.getScene().getWindow()));
+        return (Stage) closeButton.getScene().getWindow();
     }
 
     public void setUseConsole(boolean useIOConsole) {
@@ -554,12 +601,15 @@ public class FindReplaceController implements Initializable {
      * @param useConsole - true if you are searching the console instead of the code area
      * @return - The FindReplaceController of the new Find/Replace Dialog.
      */
-    public static FindReplaceController openFindReplaceDialog(Mediator m, boolean
-            useConsole) {
+    public static FindReplaceController openFindReplaceDialog(
+        Mediator m,
+        boolean useConsole
+    ) {
         final FindReplaceController frc = new FindReplaceController(m);
         frc.setUseConsole(useConsole);
-        FXMLLoader fxmlLoader = new FXMLLoader(frc.getClass().getResource(
-                "FindReplace.fxml"));
+        FXMLLoader fxmlLoader = new FXMLLoader(
+            frc.getClass().getResource("FindReplace.fxml")
+        );
         fxmlLoader.setController(frc);
         final Stage dialogStage = new Stage();
         Pane dialogRoot = null;
@@ -578,23 +628,23 @@ public class FindReplaceController implements Initializable {
         dialogStage.setY(50);
         dialogStage.show();
 
-        dialogStage.setOnHidden(new EventHandler<WindowEvent>() {
-            @Override
-            public void handle(WindowEvent arg0) {
-                frc.desktop.setFindReplaceController(null);
+        dialogStage.setOnHidden(
+            new EventHandler<WindowEvent>() {
+                @Override
+                public void handle(WindowEvent arg0) {
+                    frc.desktop.setFindReplaceController(null);
+                }
+            }
+        );
+
+        dialogStage.addEventFilter(KeyEvent.KEY_RELEASED, event -> {
+            if (event.getCode().equals(KeyCode.ESCAPE)) {
+                if (dialogStage.isFocused()) {
+                    dialogStage.close();
+                }
             }
         });
 
-        dialogStage.addEventFilter(
-                KeyEvent.KEY_RELEASED, event -> {
-                    if (event.getCode().equals(KeyCode.ESCAPE)) {
-                        if (dialogStage.isFocused()) {
-                            dialogStage.close();
-                        }
-                    }
-                });
-
         return frc;
     }
-
 }
