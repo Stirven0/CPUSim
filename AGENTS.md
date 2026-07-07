@@ -1,35 +1,35 @@
-# CPUSim — agent guide
+# CPUSim — agent guide (2026 branch)
 
 ## Project
 
-Java 8 desktop app (JavaFX). Single-module Gradle 2.14 project. Not a monorepo.
+Java 25 desktop app (JavaFX 25). Multi-module Gradle 9.6.1 project with one submodule (`app/`). Branch `2026` (migration from original Java 8 / Gradle 2.14 / single-module).
 
 ## Entry point
 
-`cpusim.Main` in `src/main/java/cpusim/Main.java`. Supports `-m <machine.cpu> -t <program.a> -c` for CLI mode (no GUI).
+`cpusim.Main` in `app/src/main/java/cpusim/Main.java`. Supports `-m <machine.cpu> -t <program.a> -c` for CLI mode (no GUI).
 
 ## Build & run
 
 ```sh
-./gradlew dist                        # build distribution JAR
-java -jar ./build/libs/CPUSim-*.jar   # launch GUI
+./gradlew build                       # compile + test + jar
+./gradlew run                         # launch GUI
+java -jar app/build/libs/CPUSim-*.jar # run JAR directly
 ```
 
 Always use the wrapper (`./gradlew`), not system `gradle`.
 
 ## Tests
 
-One test: `src/test/IncrementTest.java`. JUnit 4.
+One test: `app/src/test/java/IncrementTest.java`. JUnit 4.
+Test resources in `app/src/test/resources/`.
 
-**Critical quirk:** test file is at `src/test/` (not `src/test/java/`). `./gradlew test` will not discover it without test source set reconfiguration or moving the file.
+## Known compile quirks (JDK 25)
 
-## Known build fragility
-
-The JavaFX plugin is loaded from a defunct Bintray URL (`http://dl.bintray.com/content/shemnon/javafx-gradle/0.4.0/javafx.plugin`). Bintray shut down in 2021. You may need to substitute the plugin source or build outside Gradle.
+Several files use wildcard imports (`import cpusim.model.*`, `import cpusim.model.microinstruction.*`) that clash with JDK 25 classes (`IO`, `Module`). Fix by replacing with explicit imports or fully qualified names in the offending expressions.
 
 ## Dependencies
 
-ReactFX 2.0-M4, UndoFX 1.1.1, RichTextFX 0.6.9, Guava 19.0.
+ReactFX 2.0-M6, UndoFX 2.1.1, RichTextFX 0.11.7, Guava 33.6.0-jre.
 
 ## No lint / format / CI / pre-commit
 
@@ -37,8 +37,11 @@ None configured. No code generation or migration tooling.
 
 ## Localization
 
-`src/main/resources/cpusim/bundle_en.properties` (English) and `bundle_ch.properties` (Chinese, incomplete — contains `???` placeholders).
+`app/src/main/resources/cpusim/bundle_en.properties` (English) and `bundle_ch.properties` (Chinese, incomplete — contains `???` placeholders).
 
-## Test resources
+## Build config
 
-Machine definitions (`.cpu`), assembly programs (`.a`), and test data live in `src/test/resources/`.
+- JavaFX via `org.openjfx.javafxplugin` 0.1.0 (not the defunct Bintray plugin)
+- `application` plugin with `mainClass = 'cpusim.Main'`
+- `pluginManagement` block in `settings.gradle`
+- `gradle.properties` enables configuration cache, parallel, and verbose console
