@@ -38,12 +38,9 @@ public class GUIMain extends Application {
 	public void start(Stage stage)
     {
         List<String> params = getParameters().getRaw();
-		
-        //netbeans has an issue with running CPUSim from the command line
-        // so if you use netbeans, you may need to set the the variables
-        // to empty strings instead of using params.get(0) and params.get(1).
-        String machineFileName = params.get(0);
-		String textFileName = params.get(1);
+
+        String machineFileName = params.size() > 0 ? params.get(0) : "";
+        String textFileName = params.size() > 1 ? params.get(1) : "";
 
         // Set up the Scene with the Desktop and add it to the stage
 		Mediator mediator = new Mediator(stage);

@@ -1,0 +1,10 @@
+; tiny.a - test program for TinyCPU
+; reads pairs of integers, outputs their sum
+loop:	input		; read first number -> acc
+	store num1	; save it
+	input		; read second number -> acc
+	add num1	; acc = acc + mem[num1]
+	output		; print sum
+	jump loop	; repeat
+
+num1:	.data 1 0	; 1-byte variable

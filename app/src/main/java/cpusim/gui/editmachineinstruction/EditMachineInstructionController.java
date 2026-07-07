@@ -26,9 +26,13 @@
  */
 package cpusim.gui.editmachineinstruction;
 
-import cpusim.*;
-import cpusim.model.*;
+import cpusim.Mediator;
+import cpusim.model.Field;
 import cpusim.model.Field.Type;
+import cpusim.model.FieldValue;
+import cpusim.model.Machine;
+import cpusim.model.MachineInstruction;
+import cpusim.model.Microinstruction;
 import cpusim.gui.editmachineinstruction.editfields.EditFieldsController;
 import cpusim.gui.help.HelpController;
 import cpusim.gui.util.DragTreeCell;

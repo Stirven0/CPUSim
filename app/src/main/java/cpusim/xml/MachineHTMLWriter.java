@@ -33,7 +33,11 @@ package cpusim.xml;
 
 import cpusim.assembler.EQU;
 import cpusim.assembler.PunctChar;
-import cpusim.model.*;
+import cpusim.model.Field;
+import cpusim.model.Machine;
+import cpusim.model.MachineInstruction;
+import cpusim.model.Microinstruction;
+import cpusim.model.Module;
 import javafx.collections.ObservableList;
 
 import java.io.PrintWriter;
