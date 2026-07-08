@@ -30,7 +30,6 @@ package cpusim.model;
 
 import cpusim.util.*;  //for Assert
 import cpusim.xml.*;   //for HtmlEncoder
-import javafx.beans.property.SimpleStringProperty;
 
 import java.io.*;
 
@@ -45,7 +44,7 @@ public abstract class Microinstruction
         implements Serializable, Cloneable, NamedObject
 {
     // name of the microinstruction
-    private SimpleStringProperty name = new SimpleStringProperty("");
+    private String nameField;
     private String ID;
     protected Machine machine;
 
@@ -54,8 +53,7 @@ public abstract class Microinstruction
 
     public Microinstruction(String name, Machine machine)
     {
-        setName(name);
-        
+        nameField = name;
         this.machine = machine;
 
         String s = super.toString();
@@ -73,7 +71,7 @@ public abstract class Microinstruction
      * @return the name of the set microinstruction.
      */
     public String getName() {
-        return name.get();
+        return nameField;
     }
     
     /**
@@ -88,7 +86,7 @@ public abstract class Microinstruction
      * @param newName the new name for the set microinstruction.
      */
     public void setName(String newName){
-        name.set(newName);
+        nameField = newName;
     }
 
     public String getHTMLName()
@@ -98,7 +96,7 @@ public abstract class Microinstruction
 
     public String toString()
     {
-        return name.get();
+        return nameField;
     }
 
     // the ID is a unique identifier for each microinstruction.  It is
