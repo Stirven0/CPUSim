@@ -60,7 +60,7 @@ testImplementation 'junit:junit:4.13.2'
 
 ## 2. Construcción y pruebas
 
-Todos estos comandos se ejecutan desde `/home/CPUSim`.
+Todos estos comandos se ejecutan desde la raíz del proyecto.
 
 ```sh
 ./gradlew build          # Compila + test + jar  →  BUILD SUCCESSFUL
@@ -70,10 +70,7 @@ Todos estos comandos se ejecutan desde `/home/CPUSim`.
 ### 2.1 Prueba con máquina existente (Wombat1)
 
 ```sh
-java --module-path <javafx-jars> --add-modules javafx.base,javafx.graphics,javafx.controls \
-  -jar app/build/libs/app-4.0.2.jar \
-  -m app/src/test/resources/Wombat1.cpu \
-  -t app/src/test/resources/W1-0.a -c
+java -jar app/build/libs/app-4.0.2.jar -c -m app/src/test/resources/Wombat1.cpu -t app/src/test/resources/W1-0.a
 ```
 
 Resultado: `5+10=15`, `10+20=30`.
@@ -81,13 +78,12 @@ Resultado: `5+10=15`, `10+20=30`.
 ### 2.2 Prueba con TinyCPU (máquina personalizada)
 
 ```sh
-java --module-path <javafx-jars> --add-modules javafx.base,javafx.graphics,javafx.controls \
-  -jar app/build/libs/app-4.0.2.jar \
-  -m app/src/test/resources/TinyCPU.cpu \
-  -t app/src/test/resources/tiny.a -c
+java -jar app/build/libs/app-4.0.2.jar -c -m app/src/test/resources/TinyCPU.cpu -t app/src/test/resources/tiny.a
 ```
 
 Entrada: `5\n10\n20\n30\n` → Salida: `15`, `50`. ✓
+
+> Nota: el modo CLI ya no requiere un `--module-path` explícito para JavaFX cuando se usa el jar generado.
 
 ---
 

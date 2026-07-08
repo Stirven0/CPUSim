@@ -44,3 +44,9 @@ jar {
 }
 
 application {mainClass = 'cpusim.Main'}
+
+run {
+    // workingDir = rootProject.projectDir
+    standardInput = System.in
+}
+

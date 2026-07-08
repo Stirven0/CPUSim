@@ -64,10 +64,9 @@ This project is licensed under the **TODO INSERT LICENSE HERE** located in LICEN
 
 ### Building CPUSim
 
-CPU Sim requires *Oracle* Java 1.8+ (Oracle is required for JavaFX), and Gradle 2.+ to be built. This guide assumes you 
-have Gradle installed and is accessible via `gradle` on the command-line (Window's users, it is likely `gradle.bat`). 
+CPU Sim requires Java 25 and the Gradle wrapper included in this repository. Use `./gradlew` from the project root, not a system Gradle installation.
 
-For all development environments, clone the repository: `git clone https://github.com/Colby-CPU-Sim/CPUSimFX2015.git`
+For all development environments, clone the repository: `git clone https://github.com/Colby-CPU-Sim/CPUSim.git`
 
 #### Within IntelliJ
 
@@ -89,7 +88,10 @@ directions.
 
 ##### Linux/Mac OS X
 
-1. Open up a Terminal (xterm, iTerm, Terminal, Konsole, etc.)
+1. Open up a terminal.
 2. Change to the clone directory: `cd path/to/cpusim/clone`
-3. Build the distribution: `gradle dist`
-4. Run the project: `java -jar ./build/libs/CPUSim-*.jar`
+3. Build the project: `./gradlew build`
+4. Run the CLI mode directly from the generated jar:
+   `java -jar app/build/libs/app-4.0.2.jar -c -m app/src/test/resources/TinyCPU.cpu -t app/src/test/resources/tiny.a`
+
+This CLI mode does not require an explicit JavaFX module path when using the generated application jar.
