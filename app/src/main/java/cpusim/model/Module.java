@@ -36,7 +36,8 @@ import java.io.Serializable;
 public abstract class Module
         implements Cloneable, Serializable, NamedObject
 {
-    private SimpleStringProperty name;	//name of the module
+    private String nameField; //name of the module
+    private SimpleStringProperty nameProperty;
     private String ID; //unique ID used when saving in XML
     protected Machine machine; //machine that holds the module
 
@@ -45,7 +46,8 @@ public abstract class Module
 
     public Module(String name)
     {
-        this.name = new SimpleStringProperty(name);
+        nameField = name;
+        nameProperty = null;
 
         String s = super.toString();
         int index = s.indexOf('@');
@@ -65,12 +67,14 @@ public abstract class Module
 
     public void setName(String newName)
     {
-    	name.set(newName);
+    	nameField = newName;
+    	if (nameProperty != null)
+    	    nameProperty.set(newName);
     }
 
     public String getName()
     {
-        return name.get();
+        return nameField;
     }
 
     public String getHTMLName()
@@ -80,12 +84,16 @@ public abstract class Module
 
     public String toString()
     {
-        return name.get();
+        return nameField;
     }
     
     public SimpleStringProperty getNameProperty()
     {
-        return name;
+        if (nameProperty == null) {
+            nameProperty = new SimpleStringProperty(this, "name", nameField);
+            nameProperty.addListener((obs, old, nue) -> nameField = nue);
+        }
+        return nameProperty;
     }
     
 
