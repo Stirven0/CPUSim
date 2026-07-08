@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE Machine [
+<!ELEMENT Machine (CommentChar?, PseudoChar?, LabelChar?, Field*, Register*, RAM*, ConditionBit*, Set*, Test*, Increment*, Arithmetic*, TransferRtoR*, Decode*, SetCondBit*, IO*, MemoryAccess*, End, FetchSequence, MachineInstruction*, HighlightingInfo?, LoadingInfo?, ModuleWindowsInfo?) >
+<!ATTLIST Machine name CDATA "unnamed">
+<!ELEMENT CommentChar EMPTY>
+<!ATTLIST CommentChar char CDATA ";">
+<!ELEMENT PseudoChar EMPTY>
+<!ATTLIST PseudoChar char CDATA ".">
+<!ELEMENT LabelChar EMPTY>
+<!ATTLIST LabelChar char CDATA ":">
+<!ELEMENT Field EMPTY>
+<!ATTLIST Field name CDATA #REQUIRED type (required|optional|ignored) #REQUIRED numBits CDATA #REQUIRED relativity (absolute|pcRelativePreIncr|pcRelativePostIncr) #REQUIRED defaultValue CDATA #REQUIRED signed (true|false) #REQUIRED offset CDATA #REQUIRED id ID #REQUIRED>
+<!ELEMENT Register EMPTY>
+<!ATTLIST Register name CDATA #REQUIRED width CDATA #REQUIRED id ID #REQUIRED>
+<!ELEMENT RAM EMPTY>
+<!ATTLIST RAM name CDATA #REQUIRED length CDATA #REQUIRED id ID #REQUIRED>
+<!ELEMENT ConditionBit EMPTY>
+<!ATTLIST ConditionBit name CDATA #REQUIRED bit CDATA #REQUIRED register IDREF #REQUIRED halt (true|false) "false" id ID #REQUIRED>
+<!ELEMENT Increment EMPTY>
+<!ATTLIST Increment name CDATA #REQUIRED register IDREF #REQUIRED overflowBit IDREF #IMPLIED delta CDATA #REQUIRED id ID #REQUIRED>
+<!ELEMENT Arithmetic EMPTY>
+<!ATTLIST Arithmetic name CDATA #REQUIRED type (ADD|SUBTRACT|MULTIPLY|DIVIDE) #REQUIRED source1 IDREF #REQUIRED source2 IDREF #REQUIRED destination IDREF #REQUIRED overflowBit IDREF #IMPLIED carryBit IDREF #IMPLIED id ID #REQUIRED>
+<!ELEMENT TransferRtoR EMPTY>
+<!ATTLIST TransferRtoR name CDATA #REQUIRED source IDREF #REQUIRED srcStartBit CDATA #REQUIRED dest IDREF #REQUIRED destStartBit CDATA #REQUIRED numBits CDATA #REQUIRED id ID #REQUIRED>
+<!ELEMENT Set EMPTY>
+<!ATTLIST Set name CDATA #REQUIRED register IDREF #REQUIRED start CDATA #REQUIRED numBits CDATA #REQUIRED value CDATA #REQUIRED id ID #REQUIRED>
+<!ELEMENT Test EMPTY >
+<!ATTLIST Test name CDATA #REQUIRED register IDREF #REQUIRED start CDATA #REQUIRED numBits CDATA #REQUIRED comparison (EQ | NE | LT | GT | LE | GE ) #REQUIRED value CDATA #REQUIRED omission CDATA #REQUIRED id ID #REQUIRED>
+<!ELEMENT Decode EMPTY >
+<!ATTLIST Decode name CDATA #REQUIRED ir IDREF #REQUIRED id ID #REQUIRED>
+<!ELEMENT IO EMPTY >
+<!ATTLIST IO name CDATA #REQUIRED direction (input | output) #REQUIRED type (integer | ascii | unicode) #REQUIRED buffer IDREF #REQUIRED connection CDATA #IMPLIED id ID #REQUIRED>
+<!ELEMENT MemoryAccess EMPTY >
+<!ATTLIST MemoryAccess name CDATA #REQUIRED direction (read | write ) #REQUIRED memory IDREF #REQUIRED data IDREF #REQUIRED address IDREF #REQUIRED id ID #REQUIRED>
+<!ELEMENT SetCondBit EMPTY >
+<!ATTLIST SetCondBit name CDATA #REQUIRED bit IDREF #REQUIRED value (0 | 1) #REQUIRED id ID #REQUIRED>
+<!ELEMENT End EMPTY>
+<!ATTLIST End id ID #REQUIRED>
+<!ELEMENT Microinstruction EMPTY>
+<!ATTLIST Microinstruction microRef IDREF #REQUIRED>
+<!ELEMENT MachineInstruction (Microinstruction*)>
+<!ATTLIST MachineInstruction name CDATA #REQUIRED opcode CDATA #REQUIRED format CDATA #REQUIRED>
+<!ELEMENT FetchSequence (Microinstruction*) >
+<!ELEMENT HighlightingInfo (RegisterRAMPair*)>
+<!ELEMENT RegisterRAMPair EMPTY>
+<!ATTLIST RegisterRAMPair register IDREF #REQUIRED ram IDREF #REQUIRED dynamic (true|false) #REQUIRED>
+<!ELEMENT LoadingInfo EMPTY>
+<!ATTLIST LoadingInfo ram IDREF #IMPLIED startingAddress CDATA "0">
+<!ELEMENT ModuleWindowsInfo ((RegisterWindowInfo | RAMWindowInfo)*) >
+<!ELEMENT RegisterWindowInfo EMPTY>
+<!ATTLIST RegisterWindowInfo top CDATA "50" left CDATA "50" width CDATA "300" height CDATA "150" base (Decimal|Binary|Hexadecimal|Ascii) "Decimal">
+<!ELEMENT RAMWindowInfo EMPTY>
+<!ATTLIST RAMWindowInfo ram IDREF #REQUIRED cellSize CDATA "1" top CDATA "50" left CDATA "50" width CDATA "450" height CDATA "450" contentsbase (Decimal|Binary|Hexadecimal|Ascii) "Decimal" addressbase (Decimal|Binary|Hexadecimal) "Decimal">
+]>
+
+<Machine name="Mini" >
+
+	<CommentChar char=";" />
+	<PseudoChar char="." />
+	<LabelChar char=":" />
+
+	<Field name="op" type="required" numBits="4" relativity="absolute" signed="false" offset="0" defaultValue="0" id="fieldOp" />
+	<Field name="addr" type="optional" numBits="4" relativity="absolute" signed="false" offset="0" defaultValue="0" id="fieldAddr" />
+	<Field name="unused" type="ignored" numBits="4" relativity="absolute" signed="false" offset="0" defaultValue="0" id="fieldUnused" />
+
+	<Register name="pc" width="4" id="regPC" />
+	<Register name="acc" width="8" id="regACC" />
+	<Register name="ir" width="8" id="regIR" />
+	<Register name="mar" width="4" id="regMAR" />
+	<Register name="mdr" width="8" id="regMDR" />
+	<Register name="status" width="1" id="regStatus" />
+
+	<RAM name="Main" length="16" id="ramMain" />
+
+	<ConditionBit name="halt" bit="0" register="regStatus" halt="true" id="condHalt" />
+
+	<Increment name="incPC" register="regPC" overflowBit="condHalt" delta="1" id="microIncPC" />
+
+	<Arithmetic name="add" type="ADD" source1="regACC" source2="regMDR" destination="regACC" id="microAdd" />
+
+	<TransferRtoR name="pc->mar" source="regPC" srcStartBit="0" dest="regMAR" destStartBit="0" numBits="4" id="microPcToMar" />
+	<TransferRtoR name="ir(4-7)->mar" source="regIR" srcStartBit="4" dest="regMAR" destStartBit="0" numBits="4" id="microIrAddrToMar" />
+	<TransferRtoR name="mdr->ir" source="regMDR" srcStartBit="0" dest="regIR" destStartBit="0" numBits="8" id="microMdrToIr" />
+	<TransferRtoR name="mdr->acc" source="regMDR" srcStartBit="0" dest="regACC" destStartBit="0" numBits="8" id="microMdrToAcc" />
+	<TransferRtoR name="acc->mdr" source="regACC" srcStartBit="0" dest="regMDR" destStartBit="0" numBits="8" id="microAccToMdr" />
+	<TransferRtoR name="ir(4-7)->pc" source="regIR" srcStartBit="4" dest="regPC" destStartBit="0" numBits="4" id="microIrAddrToPc" />
+
+	<Decode name="decode" ir="regIR" id="microDecode" />
+
+	<SetCondBit name="setHalt" bit="condHalt" value="1" id="microSetHalt" />
+
+	<IO name="input" direction="input" type="integer" buffer="regACC" connection="[console]" id="microInput" />
+	<IO name="output" direction="output" type="integer" buffer="regACC" connection="[console]" id="microOutput" />
+
+	<MemoryAccess name="read" direction="read" memory="ramMain" data="regMDR" address="regMAR" id="microMemRead" />
+	<MemoryAccess name="write" direction="write" memory="ramMain" data="regMDR" address="regMAR" id="microMemWrite" />
+
+	<End id="microEnd" />
+
+	<FetchSequence>
+		<Microinstruction microRef="microPcToMar" />
+		<Microinstruction microRef="microMemRead" />
+		<Microinstruction microRef="microMdrToIr" />
+		<Microinstruction microRef="microIncPC" />
+		<Microinstruction microRef="microDecode" />
+	</FetchSequence>
+
+	<MachineInstruction name="stop" opcode="0" format="op unused" >
+		<Microinstruction microRef="microSetHalt" />
+		<Microinstruction microRef="microEnd" />
+	</MachineInstruction>
+
+	<MachineInstruction name="load" opcode="1" format="op addr" >
+		<Microinstruction microRef="microIrAddrToMar" />
+		<Microinstruction microRef="microMemRead" />
+		<Microinstruction microRef="microMdrToAcc" />
+		<Microinstruction microRef="microEnd" />
+	</MachineInstruction>
+
+	<MachineInstruction name="store" opcode="2" format="op addr" >
+		<Microinstruction microRef="microIrAddrToMar" />
+		<Microinstruction microRef="microAccToMdr" />
+		<Microinstruction microRef="microMemWrite" />
+		<Microinstruction microRef="microEnd" />
+	</MachineInstruction>
+
+	<MachineInstruction name="add" opcode="3" format="op addr" >
+		<Microinstruction microRef="microIrAddrToMar" />
+		<Microinstruction microRef="microMemRead" />
+		<Microinstruction microRef="microAdd" />
+		<Microinstruction microRef="microEnd" />
+	</MachineInstruction>
+
+	<MachineInstruction name="input" opcode="4" format="op unused" >
+		<Microinstruction microRef="microInput" />
+		<Microinstruction microRef="microEnd" />
+	</MachineInstruction>
+
+	<MachineInstruction name="output" opcode="5" format="op unused" >
+		<Microinstruction microRef="microOutput" />
+		<Microinstruction microRef="microEnd" />
+	</MachineInstruction>
+
+	<MachineInstruction name="jump" opcode="6" format="op addr" >
+		<Microinstruction microRef="microIrAddrToPc" />
+		<Microinstruction microRef="microEnd" />
+	</MachineInstruction>
+
+	<HighlightingInfo>
+		<RegisterRAMPair register="regPC" ram="ramMain" dynamic="false" />
+	</HighlightingInfo>
+
+	<LoadingInfo ram="ramMain" startingAddress="0" />
+
+	<ModuleWindowsInfo>
+	</ModuleWindowsInfo>
+
+</Machine>

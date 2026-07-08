@@ -18,11 +18,15 @@ import javafx.beans.property.SimpleStringProperty;
  * A lind of address and data in the RAM
  */
 public class RAMLocation{
-    private SimpleLongProperty address;
-    private SimpleLongProperty value;
+    private long addressField;
+    private SimpleLongProperty addressProperty;
+    private long valueField;
+    private SimpleLongProperty valueProperty;
     private RAM ram;
-    private SimpleBooleanProperty breakPoint;
-    private SimpleStringProperty comment;
+    private boolean breakPointField;
+    private SimpleBooleanProperty breakPointProperty;
+    private String commentField;
+    private SimpleStringProperty commentProperty;
     private SourceLine sourceLine;
 
     /**
@@ -36,13 +40,12 @@ public class RAMLocation{
      */
     public RAMLocation(int addr, long val, RAM ram, boolean breakPoint, String comment,
             SourceLine sourceLine){
-        this.address = new SimpleLongProperty(addr);
+        this.addressField = addr;
         this.ram = ram;
-        this.value = new SimpleLongProperty(val);
-        this.breakPoint = new SimpleBooleanProperty(breakPoint);
-        this.comment = new SimpleStringProperty(comment);
+        this.valueField = val;
+        this.breakPointField = breakPoint;
+        this.commentField = comment;
         this.sourceLine = sourceLine;
-        
     }
     
     /**
@@ -50,7 +53,7 @@ public class RAMLocation{
      * @return the value
      */
     public long getValue(){
-        return value.get();
+        return valueField;
     }
     
     /**
@@ -58,7 +61,9 @@ public class RAMLocation{
      * @param val new value
      */
     public void setValue(long val){
-        value.set(val);
+        valueField = val;
+        if (valueProperty != null)
+            valueProperty.set(val);
     }
 
     /**
@@ -66,7 +71,11 @@ public class RAMLocation{
      * @return the value property
      */
     public SimpleLongProperty valueProperty() {
-        return value;
+        if (valueProperty == null) {
+            valueProperty = new SimpleLongProperty(valueField);
+            valueProperty.addListener((obs, old, newVal) -> valueField = newVal.longValue());
+        }
+        return valueProperty;
     }
     
     /**
@@ -74,7 +83,7 @@ public class RAMLocation{
      * @return the address
      */
     public long getAddress(){
-        return address.get();
+        return addressField;
     }
 
     /**
@@ -82,7 +91,11 @@ public class RAMLocation{
      * @return the address property object
      */
     public SimpleLongProperty addressProperty() {
-    	return address;
+        if (addressProperty == null) {
+            addressProperty = new SimpleLongProperty(addressField);
+            addressProperty.addListener((obs, old, newVal) -> addressField = newVal.longValue());
+        }
+        return addressProperty;
     }
 
     /**
@@ -90,7 +103,7 @@ public class RAMLocation{
      * @return the breakPoint value
      */
     public boolean getBreak(){
-        return breakPoint.get();
+        return breakPointField;
     }
 
     /**
@@ -98,7 +111,9 @@ public class RAMLocation{
      * @param breakPoint the new value of breakPoint
      */
     public void setBreak(boolean breakPoint){
-        this.breakPoint.set(breakPoint);
+        this.breakPointField = breakPoint;
+        if (breakPointProperty != null)
+            breakPointProperty.set(breakPoint);
     }
 
     /**
@@ -106,7 +121,11 @@ public class RAMLocation{
      * @return the breakPoint property object
      */
     public SimpleBooleanProperty breakProperty() {
-        return breakPoint;
+        if (breakPointProperty == null) {
+            breakPointProperty = new SimpleBooleanProperty(breakPointField);
+            breakPointProperty.addListener((obs, old, newVal) -> breakPointField = newVal.booleanValue());
+        }
+        return breakPointProperty;
     }
 
     /**
@@ -114,7 +133,7 @@ public class RAMLocation{
      * @return the string of the comment
      */
     public String getComment(){
-        return comment.get();
+        return commentField;
     }
 
     /**
@@ -122,7 +141,21 @@ public class RAMLocation{
      * @param comment new string of comment
      */
     public void setComment(String comment){
-        this.comment.set(comment);
+        this.commentField = comment;
+        if (commentProperty != null)
+            commentProperty.set(comment);
+    }
+
+    /**
+     * get the comment property
+     * @return the comment property object
+     */
+    public SimpleStringProperty commentProperty() {
+        if (commentProperty == null) {
+            commentProperty = new SimpleStringProperty(commentField);
+            commentProperty.addListener((obs, old, newVal) -> commentField = newVal);
+        }
+        return commentProperty;
     }
 
     /**

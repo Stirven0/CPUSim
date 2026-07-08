@@ -24,9 +24,12 @@ import javafx.beans.property.SimpleStringProperty;
  */
 public class IO
         extends Microinstruction implements CPUSimConstants{
-    private SimpleStringProperty type;
-    private SimpleObjectProperty<Register> buffer;
-    private SimpleStringProperty direction;
+    private String type;
+    private SimpleStringProperty typeProperty;
+    private Register buffer;
+    private SimpleObjectProperty<Register> bufferProperty;
+    private String direction;
+    private SimpleStringProperty directionProperty;
     private IOChannel connection;
 
     /**
@@ -46,9 +49,12 @@ public class IO
               String direction,
               IOChannel connection){
         super(name, machine);
-        this.type = new SimpleStringProperty(type);
-        this.buffer = new SimpleObjectProperty<>(buffer);
-        this.direction = new SimpleStringProperty(direction);
+        this.type = type;
+        this.typeProperty = null;
+        this.buffer = buffer;
+        this.bufferProperty = null;
+        this.direction = direction;
+        this.directionProperty = null;
         this.connection = connection;
     }
 
@@ -64,9 +70,12 @@ public class IO
     public IO(String name, Machine machine, String type, Register buffer, String direction)
     {
         super(name, machine);
-        this.type = new SimpleStringProperty(type);
-        this.buffer = new SimpleObjectProperty<>(buffer);
-        this.direction = new SimpleStringProperty(direction);
+        this.type = type;
+        this.typeProperty = null;
+        this.buffer = buffer;
+        this.bufferProperty = null;
+        this.direction = direction;
+        this.directionProperty = null;
         this.connection = CONSOLE_CHANNEL;
     }
 
@@ -75,7 +84,7 @@ public class IO
      * @return the name of the register.
      */
     public Register getBuffer(){
-        return buffer.get();
+        return buffer;
     }
 
     /**
@@ -83,7 +92,9 @@ public class IO
      * @param newBuffer the new source register for the logical microinstruction.
      */
     public void setBuffer(Register newBuffer){
-        buffer.set(newBuffer);
+        buffer = newBuffer;
+        if (bufferProperty != null)
+            bufferProperty.set(newBuffer);
     }
 
     /**
@@ -91,7 +102,7 @@ public class IO
      * @return the name of the register.
      */
     public String getDirection(){
-        return direction.get();
+        return direction;
     }
 
     /**
@@ -99,7 +110,9 @@ public class IO
      * @param newDirection the new destination for the logical microinstruction.
      */
     public void setDirection(String newDirection){
-        direction.set(newDirection);
+        direction = newDirection;
+        if (directionProperty != null)
+            directionProperty.set(newDirection);
     }
 
     /**
@@ -107,7 +120,7 @@ public class IO
      * @return type of shift as a string.
      */
     public String getType(){
-        return type.get();
+        return type;
     }
 
     /**
@@ -115,7 +128,9 @@ public class IO
      * @param newType the new string of type.
      */
     public void setType(String newType){
-        type.set(newType);
+        type = newType;
+        if (typeProperty != null)
+            typeProperty.set(newType);
     }
 
     /**
@@ -133,7 +148,31 @@ public class IO
     public void setConnection(IOChannel newConnection){
         this.connection = newConnection;
     }
-    
+
+    public SimpleStringProperty typeProperty() {
+        if (typeProperty == null) {
+            typeProperty = new SimpleStringProperty(this, "type", type);
+            typeProperty.addListener((obs, old, nue) -> type = nue);
+        }
+        return typeProperty;
+    }
+
+    public SimpleObjectProperty<Register> bufferProperty() {
+        if (bufferProperty == null) {
+            bufferProperty = new SimpleObjectProperty<>(this, "buffer", buffer);
+            bufferProperty.addListener((obs, old, nue) -> buffer = nue);
+        }
+        return bufferProperty;
+    }
+
+    public SimpleStringProperty directionProperty() {
+        if (directionProperty == null) {
+            directionProperty = new SimpleStringProperty(this, "direction", direction);
+            directionProperty.addListener((obs, old, nue) -> direction = nue);
+        }
+        return directionProperty;
+    }
+
     /**
      * returns the class of the microinstruction
      * @return the class of the microinstruction
@@ -172,33 +211,33 @@ public class IO
      */
     public void execute()
     {
-        int numBits = buffer.get().getWidth();
+        int numBits = buffer.getWidth();
 
-        if (type.get().equals("integer") && direction.get().equals("input")) {
+        if (type.equals("integer") && direction.equals("input")) {
             long inputLong = connection.readLong(numBits);
-            buffer.get().setValue(inputLong);
+            buffer.setValue(inputLong);
         }
-        else if (type.get().equals("ascii") && direction.get().equals("input")) {
+        else if (type.equals("ascii") && direction.equals("input")) {
             char c = connection.readAscii();
-            buffer.get().setValue((int) c);
+            buffer.setValue((int) c);
         }
-        else if (type.get().equals("unicode") && direction.get().equals("input")) {
+        else if (type.equals("unicode") && direction.equals("input")) {
             char c = connection.readUnicode();
-            buffer.get().setValue((int) c);
+            buffer.setValue((int) c);
         }
-        else if (type.get().equals("integer") && direction.get().equals("output")) {
-            connection.writeLong(buffer.get().getValue());
+        else if (type.equals("integer") && direction.equals("output")) {
+            connection.writeLong(buffer.getValue());
         }
-        else if (type.get().equals("ascii") && direction.get().equals("output")) {
-            connection.writeAscii(buffer.get().getValue());
+        else if (type.equals("ascii") && direction.equals("output")) {
+            connection.writeAscii(buffer.getValue());
         }
-        else if (type.get().equals("unicode") && direction.get().equals("output")) {
-            connection.writeUnicode(buffer.get().getValue());
+        else if (type.equals("unicode") && direction.equals("output")) {
+            connection.writeUnicode(buffer.getValue());
         }
         else
             assert false : "IO '" + getName() + "' has an illegal " +
                     "type or direction";
-        
+
         //added on 3/20 by Ben Borchard because outputs wouldn't print to the console.
         //I am not sure that this is the correct thing to do...
         connection.flushOutput();
@@ -211,18 +250,18 @@ public class IO
     public void undoExecute(){
         if (connection instanceof FileChannel){
             FileChannel connect = (FileChannel) connection;
-            if (type.get().equals("integer") && direction.get().equals("input")) {
+            if (type.equals("integer") && direction.equals("input")) {
                 connect.unReadLong();
             }
-            else if ((type.get().equals("ascii")||type.get().equals("unicode"))
-                    && direction.get().equals("input")) {
+            else if ((type.equals("ascii")||type.equals("unicode"))
+                    && direction.equals("input")) {
                 connect.unReadOneChar();
             }
-            else if (type.get().equals("integer") && direction.get().equals("output")) {
+            else if (type.equals("integer") && direction.equals("output")) {
                 connect.unWriteLong();
             }
-            else if ((type.get().equals("ascii") ||type.get().equals("unicode"))
-                    && direction.get().equals("output")) {
+            else if ((type.equals("ascii") ||type.equals("unicode"))
+                    && direction.equals("output")) {
                 connect.unWriteOneChar();
             }
         }
@@ -263,6 +302,6 @@ public class IO
      * @return boolean value true if this micro used the module
      */
     public boolean uses(Module m){
-        return (m == buffer.get());
+        return (m == buffer);
     }
 }

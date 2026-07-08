@@ -13,37 +13,53 @@ import javafx.beans.property.SimpleStringProperty;
 public class EQU implements Cloneable, Serializable, NamedObject {
 	private static final long serialVersionUID = 1L;
 	// instance variables
-    private SimpleStringProperty name;
-    private SimpleLongProperty value;
+    private String nameField;
+    private SimpleStringProperty nameProperty;
+    private long valueField;
+    private SimpleLongProperty valueProperty;
 
     public EQU(String name, long value) {
-        this.name = new SimpleStringProperty(name);
-        this.value = new SimpleLongProperty(value);
+        nameField = name;
+        nameProperty = null;
+        valueField = value;
+        valueProperty = null;
     }
     
     //////////////////// Setters and Getters ////////////////////
     public void setName(String newName) {
-        name.set(newName);
+        nameField = newName;
+        if (nameProperty != null)
+            nameProperty.set(newName);
     }
 
     public String getName() {
-        return name.get();
+        return nameField;
     }
     
     public SimpleStringProperty nameProperty() {
-    	return name;
+        if (nameProperty == null) {
+            nameProperty = new SimpleStringProperty(this, "name", nameField);
+            nameProperty.addListener((obs, old, nue) -> nameField = nue);
+        }
+    	return nameProperty;
     }
 
     public void setValue(long newValue) {
-        value.set(newValue);
+        valueField = newValue;
+        if (valueProperty != null)
+            valueProperty.set(newValue);
     }
 
     public long getValue() {
-        return value.get();
+        return valueField;
     }
     
     public SimpleLongProperty valueProperty() {
-        return value;
+        if (valueProperty == null) {
+            valueProperty = new SimpleLongProperty(this, "value", valueField);
+            valueProperty.addListener((obs, old, nue) -> valueField = ((Number) nue).longValue());
+        }
+        return valueProperty;
     }
 
     //////////////////// Other Helpful Methods ////////////////////

@@ -18,14 +18,22 @@ import javafx.beans.property.SimpleObjectProperty;
  * The TransferRtoA microinstruction transfers data from a register to a register array.
  */
 public class TransferAtoR extends Microinstruction {
-    private SimpleObjectProperty<RegisterArray> source;
-    private SimpleIntegerProperty srcStartBit;
-    private SimpleObjectProperty<Register> dest;
-    private SimpleIntegerProperty destStartBit;
-    private SimpleIntegerProperty numBits;
-    private SimpleObjectProperty<Register> index;
-    private SimpleIntegerProperty indexStart;
-    private SimpleIntegerProperty indexNumBits;
+    private RegisterArray source;
+    private SimpleObjectProperty<RegisterArray> sourceProperty;
+    private int srcStartBit;
+    private SimpleIntegerProperty srcStartBitProperty;
+    private Register dest;
+    private SimpleObjectProperty<Register> destProperty;
+    private int destStartBit;
+    private SimpleIntegerProperty destStartBitProperty;
+    private int numBits;
+    private SimpleIntegerProperty numBitsProperty;
+    private Register index;
+    private SimpleObjectProperty<Register> indexProperty;
+    private int indexStart;
+    private SimpleIntegerProperty indexStartProperty;
+    private int indexNumBits;
+    private SimpleIntegerProperty indexNumBitsProperty;
 
     /**
      * Constructor
@@ -49,14 +57,22 @@ public class TransferAtoR extends Microinstruction {
                         Integer indexStart,
                         Integer indexNumBits){
         super(name, machine);
-        this.source = new SimpleObjectProperty<>(source);
-        this.srcStartBit = new SimpleIntegerProperty(srcStartBit);
-        this.dest = new SimpleObjectProperty<>(dest);
-        this.destStartBit = new SimpleIntegerProperty(destStartBit);
-        this.numBits = new SimpleIntegerProperty(numBits);
-        this.index = new SimpleObjectProperty<>(index);
-        this.indexStart = new SimpleIntegerProperty(indexStart);
-        this.indexNumBits = new SimpleIntegerProperty(indexNumBits);
+        this.source = source;
+        this.sourceProperty = null;
+        this.srcStartBit = srcStartBit;
+        this.srcStartBitProperty = null;
+        this.dest = dest;
+        this.destProperty = null;
+        this.destStartBit = destStartBit;
+        this.destStartBitProperty = null;
+        this.numBits = numBits;
+        this.numBitsProperty = null;
+        this.index = index;
+        this.indexProperty = null;
+        this.indexStart = indexStart;
+        this.indexStartProperty = null;
+        this.indexNumBits = indexNumBits;
+        this.indexNumBitsProperty = null;
     }
 
     /**
@@ -65,7 +81,7 @@ public class TransferAtoR extends Microinstruction {
      * @return the name of the set microinstruction.
      */
     public RegisterArray getSource(){
-        return source.get();
+        return source;
     }
 
     /**
@@ -74,7 +90,9 @@ public class TransferAtoR extends Microinstruction {
      * @param newSource the new selected register for the set microinstruction.
      */
     public void setSource(RegisterArray newSource){
-        source.set(newSource);
+        source = newSource;
+        if (sourceProperty != null)
+            sourceProperty.set(newSource);
     }
 
     /**
@@ -83,7 +101,7 @@ public class TransferAtoR extends Microinstruction {
      * @return the integer value of the index.
      */
     public Integer getSrcStartBit(){
-        return srcStartBit.get();
+        return srcStartBit;
     }
 
     /**
@@ -92,7 +110,9 @@ public class TransferAtoR extends Microinstruction {
      * @param newSrcStartBit the new index of the start bit for the set microinstruction.
      */
     public void setSrcStartBit(Integer newSrcStartBit){
-        srcStartBit.set(newSrcStartBit);
+        srcStartBit = newSrcStartBit;
+        if (srcStartBitProperty != null)
+            srcStartBitProperty.set(newSrcStartBit);
     }
 
     /**
@@ -101,7 +121,7 @@ public class TransferAtoR extends Microinstruction {
      * @return the name of the set microinstruction.
      */
     public Register getDest(){
-        return dest.get();
+        return dest;
     }
 
     /**
@@ -110,7 +130,9 @@ public class TransferAtoR extends Microinstruction {
      * @param newDest the new selected register for the set microinstruction.
      */
     public void setDest(Register newDest){
-        dest.set(newDest);
+        dest = newDest;
+        if (destProperty != null)
+            destProperty.set(newDest);
     }
 
     /**
@@ -119,7 +141,7 @@ public class TransferAtoR extends Microinstruction {
      * @return the integer value of the index.
      */
     public Integer getDestStartBit(){
-        return destStartBit.get();
+        return destStartBit;
     }
 
     /**
@@ -128,7 +150,9 @@ public class TransferAtoR extends Microinstruction {
      * @param newDestStartBit the new index of the start bit for the set microinstruction.
      */
     public void setDestStartBit(Integer newDestStartBit){
-        destStartBit.set(newDestStartBit);
+        destStartBit = newDestStartBit;
+        if (destStartBitProperty != null)
+            destStartBitProperty.set(newDestStartBit);
     }
 
     /**
@@ -137,7 +161,7 @@ public class TransferAtoR extends Microinstruction {
      * @return the integer value of the number of bits.
      */
     public Integer getNumBits(){
-        return numBits.get();
+        return numBits;
     }
 
     /**
@@ -146,7 +170,9 @@ public class TransferAtoR extends Microinstruction {
      * @param newNumbits the new value of the number of bits.
      */
     public void setNumBits(Integer newNumbits){
-        numBits.set(newNumbits);
+        numBits = newNumbits;
+        if (numBitsProperty != null)
+            numBitsProperty.set(newNumbits);
     }
 
     /**
@@ -155,7 +181,7 @@ public class TransferAtoR extends Microinstruction {
      * @return the name of the set microinstruction.
      */
     public Register getIndex(){
-        return index.get();
+        return index;
     }
 
     /**
@@ -164,7 +190,9 @@ public class TransferAtoR extends Microinstruction {
      * @param newIndex the new selected register for the set microinstruction.
      */
     public void setIndex(Register newIndex){
-        index.set(newIndex);
+        index = newIndex;
+        if (indexProperty != null)
+            indexProperty.set(newIndex);
     }
 
     /**
@@ -173,7 +201,7 @@ public class TransferAtoR extends Microinstruction {
      * @return the integer value of the index.
      */
     public Integer getIndexStart(){
-        return indexStart.get();
+        return indexStart;
     }
 
     /**
@@ -182,7 +210,9 @@ public class TransferAtoR extends Microinstruction {
      * @param newIndexStart the new index of the start bit for the set microinstruction.
      */
     public void setIndexStart(Integer newIndexStart){
-        indexStart.set(newIndexStart);
+        indexStart = newIndexStart;
+        if (indexStartProperty != null)
+            indexStartProperty.set(newIndexStart);
     }
 
     /**
@@ -191,7 +221,7 @@ public class TransferAtoR extends Microinstruction {
      * @return the integer value of the number of bits.
      */
     public Integer getIndexNumBits(){
-        return indexNumBits.get();
+        return indexNumBits;
     }
 
     /**
@@ -200,7 +230,73 @@ public class TransferAtoR extends Microinstruction {
      * @param newIndexNumBits the new value of the number of bits.
      */
     public void setIndexNumBits(Integer newIndexNumBits){
-        indexNumBits.set(newIndexNumBits);
+        indexNumBits = newIndexNumBits;
+        if (indexNumBitsProperty != null)
+            indexNumBitsProperty.set(newIndexNumBits);
+    }
+
+    public SimpleObjectProperty<RegisterArray> sourceProperty() {
+        if (sourceProperty == null) {
+            sourceProperty = new SimpleObjectProperty<>(this, "source", source);
+            sourceProperty.addListener((obs, old, nue) -> source = nue);
+        }
+        return sourceProperty;
+    }
+
+    public SimpleIntegerProperty srcStartBitProperty() {
+        if (srcStartBitProperty == null) {
+            srcStartBitProperty = new SimpleIntegerProperty(this, "srcStartBit", srcStartBit);
+            srcStartBitProperty.addListener((obs, old, nue) -> srcStartBit = ((Number) nue).intValue());
+        }
+        return srcStartBitProperty;
+    }
+
+    public SimpleObjectProperty<Register> destProperty() {
+        if (destProperty == null) {
+            destProperty = new SimpleObjectProperty<>(this, "dest", dest);
+            destProperty.addListener((obs, old, nue) -> dest = nue);
+        }
+        return destProperty;
+    }
+
+    public SimpleIntegerProperty destStartBitProperty() {
+        if (destStartBitProperty == null) {
+            destStartBitProperty = new SimpleIntegerProperty(this, "destStartBit", destStartBit);
+            destStartBitProperty.addListener((obs, old, nue) -> destStartBit = ((Number) nue).intValue());
+        }
+        return destStartBitProperty;
+    }
+
+    public SimpleIntegerProperty numBitsProperty() {
+        if (numBitsProperty == null) {
+            numBitsProperty = new SimpleIntegerProperty(this, "numBits", numBits);
+            numBitsProperty.addListener((obs, old, nue) -> numBits = ((Number) nue).intValue());
+        }
+        return numBitsProperty;
+    }
+
+    public SimpleObjectProperty<Register> indexProperty() {
+        if (indexProperty == null) {
+            indexProperty = new SimpleObjectProperty<>(this, "index", index);
+            indexProperty.addListener((obs, old, nue) -> index = nue);
+        }
+        return indexProperty;
+    }
+
+    public SimpleIntegerProperty indexStartProperty() {
+        if (indexStartProperty == null) {
+            indexStartProperty = new SimpleIntegerProperty(this, "indexStart", indexStart);
+            indexStartProperty.addListener((obs, old, nue) -> indexStart = ((Number) nue).intValue());
+        }
+        return indexStartProperty;
+    }
+
+    public SimpleIntegerProperty indexNumBitsProperty() {
+        if (indexNumBitsProperty == null) {
+            indexNumBitsProperty = new SimpleIntegerProperty(this, "indexNumBits", indexNumBits);
+            indexNumBitsProperty.addListener((obs, old, nue) -> indexNumBits = ((Number) nue).intValue());
+        }
+        return indexNumBitsProperty;
     }
 
     /**
@@ -213,7 +309,7 @@ public class TransferAtoR extends Microinstruction {
                 getDest(),getDestStartBit(),getNumBits(),
                 getIndex(),getIndexStart(),getIndexNumBits());
     }
-    
+
     /**
      * returns the class of the microinstruction
      * @return the class of the microinstruction
@@ -250,53 +346,53 @@ public class TransferAtoR extends Microinstruction {
     {
         //manipulate variables depending on the indexing scheme
         int indexLeftShift;
-        int indexRightShift = 64 - indexNumBits.get();
+        int indexRightShift = 64 - indexNumBits;
         if (!machine.getIndexFromRight()){
-            indexLeftShift = 64 - index.get().getWidth() + indexStart.get();            
+            indexLeftShift = 64 - index.getWidth() + indexStart;
         }
         else{
-            indexLeftShift = 64 - indexNumBits.get() - indexStart.get();
+            indexLeftShift = 64 - indexNumBits - indexStart;
         }
-        
+
         //trim the index register to the proper bits
-        long indexValue = index.get().getValue();
+        long indexValue = index.getValue();
         indexValue = (indexValue << indexLeftShift) >>> indexRightShift;
-        
+
         //if indexValue is negative or too large, throw an exception.
-        if (indexValue < 0 || indexValue >= source.get().getLength())
+        if (indexValue < 0 || indexValue >= source.getLength())
             throw new ExecutionException("Index value: " + indexValue +
                     " is out of range for choosing a register\nfrom array: " +
-                    dest.get() + " in the transferAtoR microinstruction: " +
+                    dest + " in the transferAtoR microinstruction: " +
                     getName());
-        
-        Register sourceRegister = source.get().registers().get((int) indexValue);
-        
+
+        Register sourceRegister = source.registers().get((int) indexValue);
+
         int srcFullShift = 64 - sourceRegister.getWidth();
-        int destFullShift = 64 - dest.get().getWidth();
-        
+        int destFullShift = 64 - dest.getWidth();
+
         //move the bit value of the register to the far left end of memory
         long sourceValue = sourceRegister.getValue() << (srcFullShift);
-        long destValue = dest.get().getValue() << (destFullShift);
+        long destValue = dest.getValue() << (destFullShift);
 
         //manipulate variables depending on the indexing scheme
         int destRightShift;
         int destLeftShift;
         int srcRightShift;
         int srcLeftShift;
-        int srcOffsetShift = 64 - numBits.get();
+        int srcOffsetShift = 64 - numBits;
         if(!machine.getIndexFromRight()){
-            destRightShift = 64 - destStartBit.get();
-            destLeftShift = destStartBit.get() + numBits.get();
-            srcLeftShift = srcStartBit.get();
-            srcRightShift = destStartBit.get();
+            destRightShift = 64 - destStartBit;
+            destLeftShift = destStartBit + numBits;
+            srcLeftShift = srcStartBit;
+            srcRightShift = destStartBit;
         }
         else{
-            destRightShift = srcFullShift + destStartBit.get() + numBits.get();
-            destLeftShift = dest.get().getWidth() - destStartBit.get();
-            srcLeftShift = sourceRegister.getWidth() - srcStartBit.get() - numBits.get();
-            srcRightShift = dest.get().getWidth() - destStartBit.get() - numBits.get();
+            destRightShift = srcFullShift + destStartBit + numBits;
+            destLeftShift = dest.getWidth() - destStartBit;
+            srcLeftShift = sourceRegister.getWidth() - srcStartBit - numBits;
+            srcRightShift = dest.getWidth() - destStartBit - numBits;
         }
-        
+
         //shave of the middle part of the destination register by getting rid of
         //bits on either side.
         //NOTE: java won't allow shifts greater than 63, so if the shift is 64,
@@ -312,14 +408,14 @@ public class TransferAtoR extends Microinstruction {
             rightDestPart = (destValue << (destLeftShift))
                                 >>> (destLeftShift);
         }
-        
-        //trim the sides of the source register as dictated by the numbits and 
+
+        //trim the sides of the source register as dictated by the numbits and
         //startbit fields (also the indexing scheme)
         long middlePart = (((sourceValue << srcLeftShift) >>> (srcOffsetShift))
                         << (srcOffsetShift)) >>> srcRightShift;
         long result = leftDestPart | middlePart | rightDestPart;
         result = result >> destFullShift;
-        dest.get().setValue(result);
+        dest.setValue(result);
     }
 
     /**
@@ -363,7 +459,7 @@ public class TransferAtoR extends Microinstruction {
      * @return boolean value true if this micro used the module
      */
     public boolean uses(Module m){
-        return (m == source.get() || m == dest.get() || m == index.get());
+        return (m == source || m == dest || m == index);
     }
 
 }

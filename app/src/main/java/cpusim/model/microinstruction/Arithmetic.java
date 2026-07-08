@@ -22,12 +22,18 @@ import java.math.BigInteger;
  * bits.
  */
 public class Arithmetic extends Microinstruction {
-    private SimpleStringProperty type;
-    private SimpleObjectProperty<Register> source1;
-    private SimpleObjectProperty<Register> source2;
-    private SimpleObjectProperty<Register> destination;
-    private SimpleObjectProperty<ConditionBit> overflowBit;
-    private SimpleObjectProperty<ConditionBit> carryBit;
+    private String type;
+    private SimpleStringProperty typeProperty;
+    private Register source1;
+    private SimpleObjectProperty<Register> source1Property;
+    private Register source2;
+    private SimpleObjectProperty<Register> source2Property;
+    private Register destination;
+    private SimpleObjectProperty<Register> destinationProperty;
+    private ConditionBit overflowBit;
+    private SimpleObjectProperty<ConditionBit> overflowBitProperty;
+    private ConditionBit carryBit;
+    private SimpleObjectProperty<ConditionBit> carryBitProperty;
 
     /**
      * Constructor
@@ -48,12 +54,18 @@ public class Arithmetic extends Microinstruction {
                    ConditionBit overflowBit,
                    ConditionBit carryBit){
         super(name, machine);
-        this.type = new SimpleStringProperty(type);
-        this.source1 = new SimpleObjectProperty<>(source1);
-        this.source2 = new SimpleObjectProperty<>(source2);
-        this.destination = new SimpleObjectProperty<>(destination);
-        this.overflowBit = new SimpleObjectProperty<>(overflowBit);
-        this.carryBit = new SimpleObjectProperty<>(carryBit);
+        this.type = type;
+        this.typeProperty = null;
+        this.source1 = source1;
+        this.source1Property = null;
+        this.source2 = source2;
+        this.source2Property = null;
+        this.destination = destination;
+        this.destinationProperty = null;
+        this.overflowBit = overflowBit;
+        this.overflowBitProperty = null;
+        this.carryBit = carryBit;
+        this.carryBitProperty = null;
     }
 
     /**
@@ -61,7 +73,7 @@ public class Arithmetic extends Microinstruction {
      * @return the name of the register.
      */
     public Register getSource1(){
-        return source1.get();
+        return source1;
     }
 
     /**
@@ -69,7 +81,9 @@ public class Arithmetic extends Microinstruction {
      * @param newSource1 the new source register for the logical microinstruction.
      */
     public void setSource1(Register newSource1){
-        source1.set(newSource1);
+        source1 = newSource1;
+        if (source1Property != null)
+            source1Property.set(newSource1);
     }
 
     /**
@@ -77,7 +91,7 @@ public class Arithmetic extends Microinstruction {
      * @return the name of the register.
      */
     public Register getSource2(){
-        return source2.get();
+        return source2;
     }
 
     /**
@@ -85,7 +99,9 @@ public class Arithmetic extends Microinstruction {
      * @param newSource2 the new source register for the logical microinstruction.
      */
     public void setSource2(Register newSource2){
-        source2.set(newSource2);
+        source2 = newSource2;
+        if (source2Property != null)
+            source2Property.set(newSource2);
     }
 
     /**
@@ -93,7 +109,7 @@ public class Arithmetic extends Microinstruction {
      * @return the name of the register.
      */
     public Register getDestination(){
-        return destination.get();
+        return destination;
     }
 
     /**
@@ -101,7 +117,9 @@ public class Arithmetic extends Microinstruction {
      * @param newDestination the new destination for the logical microinstruction.
      */
     public void setDestination(Register newDestination){
-        destination.set(newDestination);
+        destination = newDestination;
+        if (destinationProperty != null)
+            destinationProperty.set(newDestination);
     }
 
     /**
@@ -109,7 +127,7 @@ public class Arithmetic extends Microinstruction {
      * @return type of shift as a string.
      */
     public String getType(){
-        return type.get();
+        return type;
     }
 
     /**
@@ -117,7 +135,9 @@ public class Arithmetic extends Microinstruction {
      * @param newType the new string of type.
      */
     public void setType(String newType){
-        type.set(newType);
+        type = newType;
+        if (typeProperty != null)
+            typeProperty.set(newType);
     }
 
     /**
@@ -125,7 +145,7 @@ public class Arithmetic extends Microinstruction {
      * @return the overflowBit.
      */
     public ConditionBit getOverflowBit(){
-        return overflowBit.get();
+        return overflowBit;
     }
 
     /**
@@ -133,7 +153,9 @@ public class Arithmetic extends Microinstruction {
      * @param newOverflowBit the new value
      */
     public void setOverflowBit(ConditionBit newOverflowBit){
-        overflowBit.set(newOverflowBit);
+        overflowBit = newOverflowBit;
+        if (overflowBitProperty != null)
+            overflowBitProperty.set(newOverflowBit);
     }
 
     /**
@@ -141,7 +163,7 @@ public class Arithmetic extends Microinstruction {
      * @return the carryBit
      */
     public ConditionBit getCarryBit(){
-        return carryBit.get();
+        return carryBit;
     }
 
     /**
@@ -149,7 +171,57 @@ public class Arithmetic extends Microinstruction {
      * @param newCarryBit the new carry bit
      */
     public void setCarryBit(ConditionBit newCarryBit){
-        carryBit.set(newCarryBit);
+        carryBit = newCarryBit;
+        if (carryBitProperty != null)
+            carryBitProperty.set(newCarryBit);
+    }
+
+    public SimpleStringProperty typeProperty() {
+        if (typeProperty == null) {
+            typeProperty = new SimpleStringProperty(this, "type", type);
+            typeProperty.addListener((obs, old, nue) -> type = nue);
+        }
+        return typeProperty;
+    }
+
+    public SimpleObjectProperty<Register> source1Property() {
+        if (source1Property == null) {
+            source1Property = new SimpleObjectProperty<>(this, "source1", source1);
+            source1Property.addListener((obs, old, nue) -> source1 = nue);
+        }
+        return source1Property;
+    }
+
+    public SimpleObjectProperty<Register> source2Property() {
+        if (source2Property == null) {
+            source2Property = new SimpleObjectProperty<>(this, "source2", source2);
+            source2Property.addListener((obs, old, nue) -> source2 = nue);
+        }
+        return source2Property;
+    }
+
+    public SimpleObjectProperty<Register> destinationProperty() {
+        if (destinationProperty == null) {
+            destinationProperty = new SimpleObjectProperty<>(this, "destination", destination);
+            destinationProperty.addListener((obs, old, nue) -> destination = nue);
+        }
+        return destinationProperty;
+    }
+
+    public SimpleObjectProperty<ConditionBit> overflowBitProperty() {
+        if (overflowBitProperty == null) {
+            overflowBitProperty = new SimpleObjectProperty<>(this, "overflowBit", overflowBit);
+            overflowBitProperty.addListener((obs, old, nue) -> overflowBit = nue);
+        }
+        return overflowBitProperty;
+    }
+
+    public SimpleObjectProperty<ConditionBit> carryBitProperty() {
+        if (carryBitProperty == null) {
+            carryBitProperty = new SimpleObjectProperty<>(this, "carryBit", carryBit);
+            carryBitProperty.addListener((obs, old, nue) -> carryBit = nue);
+        }
+        return carryBitProperty;
     }
 
     /**
@@ -157,21 +229,21 @@ public class Arithmetic extends Microinstruction {
      */
     public void execute()
     {
-        long value1 = source1.get().getValue();
-        long value2 = source2.get().getValue();
+        long value1 = source1.getValue();
+        long value2 = source2.getValue();
         BigInteger op1 = BigInteger.valueOf(value1);
         BigInteger op2 = BigInteger.valueOf(value2);
-        int width = destination.get().getWidth();
+        int width = destination.getWidth();
         BigInteger twoToWidthMinusOne = BigInteger.valueOf(2).pow(width-1);
         BigInteger result = null;
 
-        if (type.get().equals("ADD"))
+        if (type.equals("ADD"))
             result = op1.add(op2);
-        else if (type.get().equals("SUBTRACT"))
+        else if (type.equals("SUBTRACT"))
             result = op1.subtract(op2);
-        else if (type.get().equals("MULTIPLY"))
+        else if (type.equals("MULTIPLY"))
             result = op1.multiply(op2);
-        else if (type.get().equals("DIVIDE"))
+        else if (type.equals("DIVIDE"))
             if (op2.compareTo(BigInteger.ZERO) == 0)
                 throw new ExecutionException("There was an " +
                         "attempt to divide by 0.");
@@ -181,24 +253,24 @@ public class Arithmetic extends Microinstruction {
         //set overflow bit if necessary
         if (result.compareTo(twoToWidthMinusOne) >= 0 ||
                 result.compareTo(twoToWidthMinusOne.negate()) < 0)
-            overflowBit.get().set(1);
+            overflowBit.set(1);
         else
-            overflowBit.get().set(0);
+            overflowBit.set(0);
 
         //set the carry bit if necessary
-        if (type.get().equals("ADD") &&
+        if (type.equals("ADD") &&
                 ((value1 < 0 && value2 < 0) ||
                         (value1 < 0 && value2 >= -value1) ||
                         (value2 < 0 && value1 >= -value2)))
-            carryBit.get().set(1);
+            carryBit.set(1);
         else
-            carryBit.get().set(0);
+            carryBit.set(0);
 
         //save the result
         long longResult = result.longValue();
-        destination.get().setValue((longResult << (64 - width)) >> (64 - width));
+        destination.setValue((longResult << (64 - width)) >> (64 - width));
     }
-    
+
     /**
      * returns the class of the microinstruction
      * @return the class of the microinstruction
@@ -245,9 +317,9 @@ public class Arithmetic extends Microinstruction {
                 "\" source1=\"" + getSource1().getID() +
                 "\" source2=\"" + getSource2().getID() +
                 "\" destination=\"" + getDestination().getID() +
-                (overflowBit.get() != CPUSimConstants.NO_CONDITIONBIT ?
+                (overflowBit != CPUSimConstants.NO_CONDITIONBIT ?
                         "\" overflowBit=\"" + getOverflowBit().getID() : "") +
-                (carryBit.get() != CPUSimConstants.NO_CONDITIONBIT ?
+                (carryBit != CPUSimConstants.NO_CONDITIONBIT ?
                         "\" carryBit=\"" + getCarryBit().getID() : "") +
                 "\" id=\"" + getID() + "\" />";
     }
@@ -272,7 +344,7 @@ public class Arithmetic extends Microinstruction {
      * @return boolean value true if this micro used the module
      */
     public boolean uses(Module m){
-        return (m == getSource1() || m == getSource2() || m == getDestination()
-                || m == getCarryBit() || m == getOverflowBit());
+        return (m == source1 || m == source2 || m == destination
+                || m == carryBit || m == overflowBit);
     }
 }

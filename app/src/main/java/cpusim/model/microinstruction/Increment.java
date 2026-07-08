@@ -20,10 +20,14 @@ import java.math.BigInteger;
  * The increment microinstrucion adds an integer constant to the contents of a register.
  */
 public class Increment extends Microinstruction{
-    private SimpleObjectProperty<Register> register;
-    private SimpleObjectProperty<ConditionBit> overflowBit;
-    private SimpleObjectProperty<ConditionBit> carryBit;
-    private SimpleLongProperty delta;
+    private Register register;
+    private SimpleObjectProperty<Register> registerProperty;
+    private ConditionBit overflowBit;
+    private SimpleObjectProperty<ConditionBit> overflowBitProperty;
+    private ConditionBit carryBit;
+    private SimpleObjectProperty<ConditionBit> carryBitProperty;
+    private long delta;
+    private SimpleLongProperty deltaProperty;
 
     /**
      * Constructor
@@ -41,10 +45,14 @@ public class Increment extends Microinstruction{
                      ConditionBit carryBit,
                      Long delta){
         super(name, machine);
-        this.register = new SimpleObjectProperty<>(register);
-        this.overflowBit = new SimpleObjectProperty<>(overflowBit);
-        this.carryBit = new SimpleObjectProperty<>(carryBit);
-        this.delta = new SimpleLongProperty(delta);
+        this.register = register;
+        this.registerProperty = null;
+        this.overflowBit = overflowBit;
+        this.overflowBitProperty = null;
+        this.carryBit = carryBit;
+        this.carryBitProperty = null;
+        this.delta = delta;
+        this.deltaProperty = null;
     }
 
     /**
@@ -52,7 +60,7 @@ public class Increment extends Microinstruction{
      * @return the name of the register.
      */
     public Register getRegister(){
-        return register.get();
+        return register;
     }
 
     /**
@@ -60,7 +68,9 @@ public class Increment extends Microinstruction{
      * @param newRegister the new selected register for the set microinstruction.
      */
     public void setRegister(Register newRegister){
-        register.set(newRegister);
+        register = newRegister;
+        if (registerProperty != null)
+            registerProperty.set(newRegister);
     }
 
     /**
@@ -69,7 +79,7 @@ public class Increment extends Microinstruction{
      * @return the status of recording overflowBit as a string.
      */
     public ConditionBit getOverflowBit(){
-        return overflowBit.get();
+        return overflowBit;
     }
 
     /**
@@ -78,7 +88,9 @@ public class Increment extends Microinstruction{
      * @param newOverflowBit the new string for the status.
      */
     public void setOverflowBit(ConditionBit newOverflowBit){
-        overflowBit.set(newOverflowBit);
+        overflowBit = newOverflowBit;
+        if (overflowBitProperty != null)
+            overflowBitProperty.set(newOverflowBit);
     }
 
     /**
@@ -86,21 +98,25 @@ public class Increment extends Microinstruction{
      *
      * @return the status of recording carryBit as a string.
      */
-    public ConditionBit getCarryBit() { return carryBit.get(); }
+    public ConditionBit getCarryBit() { return carryBit; }
 
     /**
      * updates the status of the carryBit.
      *
      * @param newCarryBit the new string for the status.
      */
-    public void setCarryBit(ConditionBit newCarryBit) { carryBit.set(newCarryBit);}
+    public void setCarryBit(ConditionBit newCarryBit) {
+        carryBit = newCarryBit;
+        if (carryBitProperty != null)
+            carryBitProperty.set(newCarryBit);
+    }
 
     /**
      * returns the fixed value stored in the set microinstruction.
      * @return the integer value of the field.
      */
     public Long getDelta(){
-        return delta.get();
+        return delta;
     }
 
     /**
@@ -108,9 +124,43 @@ public class Increment extends Microinstruction{
      * @param newDelta the new value for the field.
      */
     public void setDelta(Long newDelta){
-        delta.set(newDelta);
+        delta = newDelta;
+        if (deltaProperty != null)
+            deltaProperty.set(newDelta);
     }
-    
+
+    public SimpleObjectProperty<Register> registerProperty() {
+        if (registerProperty == null) {
+            registerProperty = new SimpleObjectProperty<>(this, "register", register);
+            registerProperty.addListener((obs, old, nue) -> register = nue);
+        }
+        return registerProperty;
+    }
+
+    public SimpleObjectProperty<ConditionBit> overflowBitProperty() {
+        if (overflowBitProperty == null) {
+            overflowBitProperty = new SimpleObjectProperty<>(this, "overflowBit", overflowBit);
+            overflowBitProperty.addListener((obs, old, nue) -> overflowBit = nue);
+        }
+        return overflowBitProperty;
+    }
+
+    public SimpleObjectProperty<ConditionBit> carryBitProperty() {
+        if (carryBitProperty == null) {
+            carryBitProperty = new SimpleObjectProperty<>(this, "carryBit", carryBit);
+            carryBitProperty.addListener((obs, old, nue) -> carryBit = nue);
+        }
+        return carryBitProperty;
+    }
+
+    public SimpleLongProperty deltaProperty() {
+        if (deltaProperty == null) {
+            deltaProperty = new SimpleLongProperty(this, "delta", delta);
+            deltaProperty.addListener((obs, old, nue) -> delta = ((Number) nue).longValue());
+        }
+        return deltaProperty;
+    }
+
     /**
      * returns the class of the microinstruction
      * @return the class of the microinstruction
@@ -149,31 +199,31 @@ public class Increment extends Microinstruction{
      */
     public void execute()
     {
-        BigInteger bigValue = BigInteger.valueOf(register.get().getValue());
-        BigInteger bigDelta = BigInteger.valueOf(delta.get());
+        BigInteger bigValue = BigInteger.valueOf(register.getValue());
+        BigInteger bigDelta = BigInteger.valueOf(delta);
         BigInteger bigResult;
 
         bigResult = bigValue.add(bigDelta);
 
         //handle overflow
-        int width = register.get().getWidth();
+        int width = register.getWidth();
         BigInteger twoToWidthMinusOne = BigInteger.valueOf(2).pow(width - 1);
         if (bigResult.compareTo(twoToWidthMinusOne) >= 0 ||
                 bigResult.compareTo(twoToWidthMinusOne.negate()) < 0)
-            overflowBit.get().set(1);
+            overflowBit.set(1);
         else
-            overflowBit.get().set(0);
+            overflowBit.set(0);
 
         if ((bigValue.intValue() < 0 && bigDelta.intValue() < 0) ||
                         (bigValue.intValue() < 0 && bigDelta.intValue() >= -bigValue.intValue()) ||
                         (bigDelta.intValue() < 0 && bigValue.intValue() >= -bigDelta.intValue()))
-            carryBit.get().set(1);
+            carryBit.set(1);
         else
-            carryBit.get().set(0);
+            carryBit.set(0);
 
         //set destination's value to the result
         long result = bigResult.longValue();
-        register.get().setValue((result << (64 - width)) >> (64 - width));
+        register.setValue((result << (64 - width)) >> (64 - width));
     }
 
     /**
@@ -183,9 +233,9 @@ public class Increment extends Microinstruction{
     public String getXMLDescription(){
         return "<Increment name=\"" + getHTMLName() +
                 "\" register=\"" + getRegister().getID() +
-                (overflowBit.get() != CPUSimConstants.NO_CONDITIONBIT ?
+                (overflowBit != CPUSimConstants.NO_CONDITIONBIT ?
                         "\" overflowBit=\"" + getOverflowBit().getID() : "") +
-                (carryBit.get() != CPUSimConstants.NO_CONDITIONBIT ?
+                (carryBit != CPUSimConstants.NO_CONDITIONBIT ?
                 "\" carryBit=\"" + getCarryBit().getID() : "") +
                 "\" delta=\"" + getDelta() +
                 "\" id=\"" + getID() + "\" />";
@@ -209,8 +259,8 @@ public class Increment extends Microinstruction{
      * @return boolean value true if this micro used the module
      */
     public boolean uses(Module m){
-        return (m == register.get() ||
-                m == overflowBit.get() ||
-                m == carryBit.get());
+        return (m == register ||
+                m == overflowBit ||
+                m == carryBit);
     }
 }

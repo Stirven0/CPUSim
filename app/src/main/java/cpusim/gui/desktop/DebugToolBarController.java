@@ -16,6 +16,7 @@ import cpusim.util.CPUSimConstants;
 import cpusim.util.OutlineChangesManager;
 import javafx.application.Platform;
 import javafx.beans.value.ChangeListener;
+import javafx.collections.FXCollections;
 import javafx.beans.value.ObservableValue;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -251,7 +252,7 @@ public class DebugToolBarController extends ToolBar implements Initializable,
     public void updateDisplay(boolean newToolbar, boolean outlineChanges) {
         MachineInstruction currentInstruction = machine.getControlUnit()
                 .getCurrentInstruction();
-        currentMicrosList.setItems(currentInstruction.getMicros());
+        currentMicrosList.setItems(FXCollections.observableArrayList(currentInstruction.getMicros()));
         currentInstrLabel.setText(currentInstruction.getName() + ": ");
 
 

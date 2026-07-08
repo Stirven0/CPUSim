@@ -46,10 +46,14 @@ public class Register extends Module
 {
     //------------------------
     //instance variables
-    private SimpleLongProperty value;  //the current value stored in the register
-    private SimpleIntegerProperty width;	 //the number of bits in the register
-    private SimpleLongProperty initialValue; // the initial value stored in the register
-    private SimpleBooleanProperty readOnly;
+    private long valueField;  //the current value stored in the register
+    private SimpleLongProperty valueProperty;
+    private int widthField;	 //the number of bits in the register
+    private SimpleIntegerProperty widthProperty;
+    private long initialValueField; // the initial value stored in the register
+    private SimpleLongProperty initialValueProperty;
+    private boolean readOnlyField;
+    private SimpleBooleanProperty readOnlyProperty;
     private boolean nameDirty;
     private boolean programCounter; // if true, program breaks when this register's value
                                     // matches the address of an instruction where a break
@@ -90,10 +94,14 @@ public class Register extends Module
     public Register(String name, int width, long initialValue, boolean readOnly, boolean dirty)
     {
         super(name);
-        this.value = new SimpleLongProperty(this, "register value", 0);
-        setWidth(width);
-        this.initialValue = new SimpleLongProperty(initialValue);
-        this.readOnly = new SimpleBooleanProperty(readOnly);
+        valueField = 0;
+        valueProperty = null;
+        widthField = width;
+        widthProperty = null;
+        initialValueField = initialValue;
+        initialValueProperty = null;
+        readOnlyField = readOnly;
+        readOnlyProperty = null;
         nameDirty = dirty;
         setValue(initialValue);
     }
@@ -104,7 +112,7 @@ public class Register extends Module
      */
     public int getWidth()
     {
-        return width.get();
+        return widthField;
     }
 
     /**
@@ -113,7 +121,7 @@ public class Register extends Module
      */
     public long getValue()
     {
-        return value.get();
+        return valueField;
     }
 
     /**
@@ -122,7 +130,7 @@ public class Register extends Module
      */
     public long getInitialValue()
     {
-        return initialValue.get();
+        return initialValueField;
     }
 
     /**
@@ -131,7 +139,7 @@ public class Register extends Module
      */
     public boolean getReadOnly()
     {
-        return readOnly.get();
+        return readOnlyField;
     }
 
     /**
@@ -141,9 +149,12 @@ public class Register extends Module
     public void setWidth(int w)
     {
         assert w > 0 : "Register.setWidth() called with a parameter <= 0";
-        if (width != null && w < width.get())
+        if (w < widthField)
             setValue(0); //narrowing of width causes the value to be cleared
-        this.width = new SimpleIntegerProperty(w);
+        widthField = w;
+        if (widthProperty != null) {
+            widthProperty.set(w);
+        }
     }
 
     /**
@@ -153,14 +164,15 @@ public class Register extends Module
     public void setValue(long newValue)
     {
         //check that newValue is between -(2^(width-1)) and (2^width)-1
-        BigInteger max = BigInteger.valueOf(2).pow(width.get() - 1);
+        BigInteger max = BigInteger.valueOf(2).pow(widthField - 1);
         BigInteger newBigValue = BigInteger.valueOf(newValue);
         assert max.negate().compareTo(newBigValue) <= 0 &&
                 newBigValue.compareTo(max.shiftLeft(1).subtract(BigInteger.ONE)) <= 0 :
                 "Attempt to set value of register " + getName() +
                 " to value " + newValue + " which is out of range.";
-        final long oldValue = value.get();
-        value.set(newValue);
+        valueField = newValue;
+        if (valueProperty != null)
+            valueProperty.set(newValue);
     }
 
     /**
@@ -168,7 +180,9 @@ public class Register extends Module
      * @param newInitialValue the new initial value
      */
     public void setInitialValue(long newInitialValue){
-        initialValue.set(newInitialValue);
+        initialValueField = newInitialValue;
+        if (initialValueProperty != null)
+            initialValueProperty.set(newInitialValue);
     }
 
     /**
@@ -177,7 +191,9 @@ public class Register extends Module
      */
     public void setReadOnly(boolean newReadOnly)
     {
-        readOnly.set(newReadOnly);
+        readOnlyField = newReadOnly;
+        if (readOnlyProperty != null)
+            readOnlyProperty.set(newReadOnly);
     }
 
     /**
@@ -185,7 +201,11 @@ public class Register extends Module
      * @return property object
      */
     public SimpleLongProperty valueProperty() {
-        return value;
+        if (valueProperty == null) {
+            valueProperty = new SimpleLongProperty(this, "register value", valueField);
+            valueProperty.addListener((obs, old, nue) -> valueField = ((Number) nue).longValue());
+        }
+        return valueProperty;
     }
 
     /**
@@ -193,8 +213,37 @@ public class Register extends Module
      * @return property object of readonly
      */
     public SimpleBooleanProperty readOnlyProperty(){
-        return readOnly;
+        if (readOnlyProperty == null) {
+            readOnlyProperty = new SimpleBooleanProperty(this, "readOnly", readOnlyField);
+            readOnlyProperty.addListener((obs, old, nue) -> readOnlyField = nue);
+        }
+        return readOnlyProperty;
     }
+
+    /**
+     * return the property for width
+     * @return property for width
+     */
+    public SimpleIntegerProperty widthProperty() {
+        if (widthProperty == null) {
+            widthProperty = new SimpleIntegerProperty(this, "width", widthField);
+            widthProperty.addListener((obs, old, nue) -> widthField = ((Number) nue).intValue());
+        }
+        return widthProperty;
+    }
+
+    /**
+     * return the property for initialValue
+     * @return property for initialValue
+     */
+    public SimpleLongProperty initialValueProperty() {
+        if (initialValueProperty == null) {
+            initialValueProperty = new SimpleLongProperty(this, "initialValue", initialValueField);
+            initialValueProperty.addListener((obs, old, nue) -> initialValueField = ((Number) nue).longValue());
+        }
+        return initialValueProperty;
+    }
+
     //------------------------
     // module methods
 
@@ -227,7 +276,7 @@ public class Register extends Module
      */
     public Object clone()
     {
-        return new Register(getName(), width.get(),initialValue.get(),readOnly.get(), nameDirty);
+        return new Register(getName(), widthField, initialValueField, readOnlyField, nameDirty);
     }
 
     /**
@@ -235,7 +284,7 @@ public class Register extends Module
      */
     public void clear()
     {
-        setValue(initialValue.get());
+        setValue(initialValueField);
     }
 
     /**
@@ -248,9 +297,9 @@ public class Register extends Module
                 "Passed non-Register to Register.copyDataTo()";
         Register newRegister = (Register) comp;
         newRegister.setName(getName());
-        newRegister.setWidth(width.get());  //if a narrower width, the value is cleared
-        newRegister.setInitialValue(initialValue.get());
-        newRegister.setReadOnly(readOnly.get());
+        newRegister.setWidth(widthField);  //if a narrower width, the value is cleared
+        newRegister.setInitialValue(initialValueField);
+        newRegister.setReadOnly(readOnlyField);
         newRegister.setNameDirty(nameDirty);
     }
 

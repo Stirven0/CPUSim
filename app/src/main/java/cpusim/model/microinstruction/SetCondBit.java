@@ -17,8 +17,10 @@ import javafx.beans.property.SimpleStringProperty;
  * that it is an unconditional jump.
  */
 public class SetCondBit extends Microinstruction {
-    private SimpleStringProperty value;
-    private SimpleObjectProperty<ConditionBit> bit;
+    private String value;
+    private SimpleStringProperty valueProperty;
+    private ConditionBit bit;
+    private SimpleObjectProperty<ConditionBit> bitProperty;
 
     /**
      * Constructor
@@ -31,8 +33,10 @@ public class SetCondBit extends Microinstruction {
      */
     public SetCondBit(String name, Machine machine, ConditionBit bit, String value){
         super(name, machine);
-        this.value = new SimpleStringProperty(value);
-        this.bit = new SimpleObjectProperty<>(bit);
+        this.value = value;
+        this.valueProperty = null;
+        this.bit = bit;
+        this.bitProperty = null;
     }
 
     /**
@@ -41,7 +45,7 @@ public class SetCondBit extends Microinstruction {
      * @return the integer value of the field.
      */
     public ConditionBit getBit(){
-        return bit.get();
+        return bit;
     }
 
     /**
@@ -50,7 +54,9 @@ public class SetCondBit extends Microinstruction {
      * @param newBit the new value for the field.
      */
     public void setBit(ConditionBit newBit){
-        bit.set(newBit);
+        bit = newBit;
+        if (bitProperty != null)
+            bitProperty.set(newBit);
     }
 
     /**
@@ -59,7 +65,7 @@ public class SetCondBit extends Microinstruction {
      * @return the integer value of the field.
      */
     public String getValue(){
-        return value.get();
+        return value;
     }
 
     /**
@@ -68,9 +74,27 @@ public class SetCondBit extends Microinstruction {
      * @param newValue the new value for the field.
      */
     public void setValue(String newValue){
-        value.set(newValue);
+        value = newValue;
+        if (valueProperty != null)
+            valueProperty.set(newValue);
     }
-    
+
+    public SimpleStringProperty valueProperty() {
+        if (valueProperty == null) {
+            valueProperty = new SimpleStringProperty(this, "value", value);
+            valueProperty.addListener((obs, old, nue) -> value = nue);
+        }
+        return valueProperty;
+    }
+
+    public SimpleObjectProperty<ConditionBit> bitProperty() {
+        if (bitProperty == null) {
+            bitProperty = new SimpleObjectProperty<>(this, "bit", bit);
+            bitProperty.addListener((obs, old, nue) -> bit = nue);
+        }
+        return bitProperty;
+    }
+
     /**
      * returns the class of the microinstruction
      * @return the class of the microinstruction
@@ -107,7 +131,7 @@ public class SetCondBit extends Microinstruction {
      */
     public void execute()
     {
-        bit.get().set((value.get().equals("0") ? 0 : 1));
+        bit.set((value.equals("0") ? 0 : 1));
     }
 
     /**
@@ -139,6 +163,6 @@ public class SetCondBit extends Microinstruction {
      * @return boolean value true if this micro used the module
      */
     public boolean uses(Module m){
-        return (m == bit.get());
+        return (m == bit);
     }
 }

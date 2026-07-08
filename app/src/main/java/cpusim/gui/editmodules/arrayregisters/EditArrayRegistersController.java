@@ -235,7 +235,12 @@ public class EditArrayRegistersController implements Initializable {
         for (RegisterArrayTableView t : tableMap.getMap().values()) {
             for (RegisterArray ra : registerArrays) {
                 if (ra.getName().equals(t.getArrayName())) {
-                    ra.registers().setAll(t.createNewModulesList(t.getClones()));
+                    List<Register> newList = new ArrayList<>();
+                    for (Object o : t.createNewModulesList(t.getClones()))
+                        newList.add((Register) o);
+                    List<Register> regs = ra.registers();
+                    regs.clear();
+                    regs.addAll(newList);
                 }
             }
         }

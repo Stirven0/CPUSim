@@ -10,6 +10,7 @@ import cpusim.gui.util.EditingIntStyleCell;
 import cpusim.gui.util.EditingMultiBaseStyleLongCell;
 import cpusim.gui.util.EditingStrStyleCell;
 import cpusim.model.module.Register;
+import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -20,6 +21,7 @@ import javafx.util.Callback;
 
 import java.net.URL;
 import java.util.HashSet;
+import java.util.List;
 import java.util.ResourceBundle;
 import java.util.Set;
 
@@ -47,14 +49,14 @@ public class RegisterTableController implements Initializable
     @FXML
     TableColumn<Register, Long> data;
 
-    ObservableList<Register> registers;
+    List<Register> registers;
     private DesktopController desktop;
     String title;
     Base base;
     private Set<Register> registersChanged; // the registers to be outlined when
     // stepping by micro
 
-    public RegisterTableController(DesktopController d, ObservableList<Register> regs,
+    public RegisterTableController(DesktopController d, List<Register> regs,
                                    String t) {
         this.desktop = d;
         this.registers = regs;
@@ -131,7 +133,7 @@ public class RegisterTableController implements Initializable
             }
         });
 
-        table.setItems(registers);
+        table.setItems(FXCollections.observableList(registers));
 
         // Right clicks on table
         ContextMenu cm = new ContextMenu();

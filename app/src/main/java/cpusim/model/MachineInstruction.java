@@ -46,9 +46,6 @@ import cpusim.model.microinstruction.Comment;
 import cpusim.util.Convert;
 import cpusim.util.NamedObject;
 import cpusim.xml.HtmlEncoder;
-import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -59,7 +56,7 @@ public class MachineInstruction implements Cloneable, NamedObject
 {
 
     private String name;                //the name of the machine instruction
-    private ObservableList<Microinstruction> micros;    //all the microinstructions
+    private List<Microinstruction> micros;    //all the microinstructions
     private long opcode;                    //the opcode of the instruction
     private Machine machine;
     private String format; //the format String matching the list of fields
@@ -102,7 +99,7 @@ public class MachineInstruction implements Cloneable, NamedObject
             instructionColor, ArrayList<String> assemblyColor, Machine machine) {
         this.name = name;
         this.opcode = opcode;
-        this.micros = FXCollections.observableArrayList();
+        this.micros = new ArrayList<>();
         this.machine = machine;
         this.assemblyFields = assemblyFields;
         this.instructionFields = instructionFields;
@@ -256,11 +253,11 @@ public class MachineInstruction implements Cloneable, NamedObject
         name = newName;
     }
 
-    public ObservableList<Microinstruction> getMicros() {
+    public List<Microinstruction> getMicros() {
         return micros;
     }
 
-    public void setMicros(ObservableList<Microinstruction> v) {
+    public void setMicros(List<Microinstruction> v) {
         micros = v;
     }
 
@@ -290,7 +287,7 @@ public class MachineInstruction implements Cloneable, NamedObject
         MachineInstruction theClone = new MachineInstruction(name, opcode, format,
                 machine);
         //noinspection unchecked
-        theClone.setMicros((ObservableList<Microinstruction>) ((ArrayList) micros)
+        theClone.setMicros((List<Microinstruction>) ((ArrayList<Microinstruction>) micros)
                 .clone());
         return theClone;
     }

@@ -8,6 +8,7 @@ import cpusim.gui.util.Base;
 import cpusim.gui.util.EditingMultiBaseStyleLongCell;
 import cpusim.model.module.RAM;
 import cpusim.model.module.RAMLocation;
+import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -58,7 +59,7 @@ public class RamTableController implements Initializable
     public RamTableController(DesktopController d, RAM ram, String title) {
         desktop = d;
         this.ram = ram;
-        this.ramLocations = ram.data();
+        this.ramLocations = FXCollections.observableList(ram.data());
         this.title = title;
         this.addressesOfChangedCells = new HashSet<>();
     }

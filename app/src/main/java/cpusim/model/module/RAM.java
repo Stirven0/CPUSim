@@ -27,8 +27,8 @@ import cpusim.util.SourceLine;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleListProperty;
 import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -39,14 +39,16 @@ public class RAM extends Module
         implements cpusim.util.CPUSimConstants
 {
     /** the data stored in the ram cells */
-    private ObservableList<RAMLocation> data;
+    private List<RAMLocation> dataField;
     /** data value that is changed in debug mode and used for backupManager only */
-    private SimpleListProperty<RAMLocation> changedData;
+    private SimpleListProperty<RAMLocation> dataProperty;
     /** number of bits per cell.  The first 64-cellSize bits of each data value
      * will be all 0's. That is, the value is not stored in 64-bit 2's complement. */
-    private SimpleIntegerProperty cellSize;
+    private int cellSizeField;
+    private SimpleIntegerProperty cellSizeProperty;
     /** the number of cells in ram */
-    private SimpleIntegerProperty length;
+    private int lengthField;
+    private SimpleIntegerProperty lengthProperty;
     /** set to true when CPU Sim is running in debug mode */
     private boolean haltAtBreaks;
     /** all 0s except the rightmost cellSize bits, which are 1s. */
@@ -72,12 +74,11 @@ public class RAM extends Module
      */
     public RAM(String name, int length, int cellSize) {
         super(name);
-        this.cellSize = new SimpleIntegerProperty(cellSize);
-        this.length = new SimpleIntegerProperty(length);
-        this.data = FXCollections.observableArrayList();
-        this.changedData = new SimpleListProperty<>(this,"RAM data",null);
+        this.cellSizeField = cellSize;
+        this.lengthField = length;
+        this.dataField = new ArrayList<>();
         for (int i=0; i<length; i++){
-            this.data.add(new RAMLocation(i, 0, this, false, "", null));
+            this.dataField.add(new RAMLocation(i, 0, this, false, "", null));
         }
         this.haltAtBreaks = false; //can only fromRootController RAM when not in debug mode
         cellMask = 0;
@@ -92,8 +93,8 @@ public class RAM extends Module
      * returns the data field
      * @return the data in the RAM
      */
-    public ObservableList<RAMLocation> data(){
-        return data;
+    public List<RAMLocation> data(){
+        return dataField;
     }
 
     /**
@@ -105,11 +106,11 @@ public class RAM extends Module
      * @return the data as a long object
      */
     public long getData(int addr) {
-        if (addr < 0 || addr >= data.size())
+        if (addr < 0 || addr >= dataField.size())
             throw new ExecutionException("Attempted to access RAM " +
                     getName() + " at address " + addr +
                     " which is out of range");
-        return (data.get(addr).getValue() << (64 - cellSize.get())) >> (64 - cellSize.get());
+        return (dataField.get(addr).getValue() << (64 - cellSizeField)) >> (64 - cellSizeField);
     }
 
     /**
@@ -122,8 +123,8 @@ public class RAM extends Module
      * @return data as a lone object
      */
     public long getData(int addr, int numBits) {
-        int numCells = (numBits + cellSize.get() - 1) / cellSize.get(); //ceil(numBits/cellSize)
-        if (addr < 0 || addr + numCells > data.size())
+        int numCells = (numBits + cellSizeField - 1) / cellSizeField; //ceil(numBits/cellSize)
+        if (addr < 0 || addr + numCells > dataField.size())
             throw new ExecutionException("Attempted to access RAM " +
                     getName() + " at addresses " + addr + " to " +
                     (addr + numCells - 1) + " which is out of range");
@@ -132,12 +133,12 @@ public class RAM extends Module
         long value = 0;
         for (int i = addr; i < addr + numCells - 1; i++)
             // Is the "& cellMask" in the next line necessary?
-            value = (value << cellSize.get()) + (data.get(i).getValue() & cellMask);
+            value = (value << cellSizeField) + (dataField.get(i).getValue() & cellMask);
         // now add the bits from the last cell
-        int numBitsLeft = numBits % cellSize.get() == 0 ? cellSize.get() : numBits % cellSize.get();
+        int numBitsLeft = numBits % cellSizeField == 0 ? cellSizeField : numBits % cellSizeField;
         long tempMask = (1L << numBitsLeft) - 1;
         value = (value << numBitsLeft) +
-                (data.get(addr + numCells - 1).getValue() & tempMask);
+                (dataField.get(addr + numCells - 1).getValue() & tempMask);
         // now add sign extension
         value = value << (64 - numBits) >> (64 - numBits);
         return value;
@@ -157,8 +158,8 @@ public class RAM extends Module
      * @param numBits number of bits of the data
      */
     public void setData(final int addr, long value, final int numBits) {
-        int numCells = (numBits + cellSize.get() - 1) / cellSize.get(); //ceil(numBits/cellSize)
-        if (addr < 0 || addr + numCells > data.size())
+        int numCells = (numBits + cellSizeField - 1) / cellSizeField; //ceil(numBits/cellSize)
+        if (addr < 0 || addr + numCells > dataField.size())
             throw new ExecutionException("Attempt to access data in RAM " +
                     getName() + " at addresses " + addr + " to " +
                     (addr + numCells - 1) + " which are out of range");
@@ -166,29 +167,30 @@ public class RAM extends Module
                 "RAM.setData() was called with numBits = " + numBits;
 
         //save old values of data for the purpose of backing up
-        final ObservableList<RAMLocation> savedData = FXCollections.observableArrayList();
+        List<RAMLocation> savedData = new ArrayList<>();
         for (int j = 0; j < numCells; j++)
-            savedData.add(data.get(addr + j));
-        changedData.set(savedData);
+            savedData.add(dataField.get(addr + j));
+        if (dataProperty != null)
+            dataProperty.set(FXCollections.observableArrayList(savedData));
 
         //set the new values of data starting with the low-order bits.
         if (numBits % numCells != 0) {
             long tempMask = (1L << (numBits % numCells)) - 1;
             long tempValue = value & tempMask;
             int tempIndex = addr + numCells - 1;
-            data.get(tempIndex).setValue(data.get(tempIndex).getValue() &
-                    (-1 - (tempMask << (cellSize.get() - numBits % numCells))));
-            data.get(tempIndex).setValue(data.get(tempIndex).getValue() |
-                    (tempValue << (cellSize.get() - numBits % numCells)));
+            dataField.get(tempIndex).setValue(dataField.get(tempIndex).getValue() &
+                    (-1 - (tempMask << (cellSizeField - numBits % numCells))));
+            dataField.get(tempIndex).setValue(dataField.get(tempIndex).getValue() |
+                    (tempValue << (cellSizeField - numBits % numCells)));
             value >>= numBits % numCells;
             for (int j = numCells - 2; j >= 0; j--) {
-                data.get(addr + j).setValue(value & cellMask);
-                value >>= cellSize.get();
+                dataField.get(addr + j).setValue(value & cellMask);
+                value >>= cellSizeField;
             }
         } else {
             for (int j = numCells - 1; j >= 0; j--) {
-                data.get(addr + j).setValue(value & cellMask);
-                value >>= cellSize.get();
+                dataField.get(addr + j).setValue(value & cellMask);
+                value >>= cellSizeField;
             }
         }
     }
@@ -201,16 +203,19 @@ public class RAM extends Module
      * @param value value of the data in long
      */
     public void setData(final int addr, long value) {
-        final long[] oldValue = {data.get(addr).getValue()};
-        data.get(addr).setValue(value & cellMask);
+        final long[] oldValue = {dataField.get(addr).getValue()};
+        dataField.get(addr).setValue(value & cellMask);
     }
 
     /**
      * getter for the data simple list property object
      * @return the data simple list property object
      */
-    public SimpleListProperty dataProperty(){
-        return changedData;
+    public SimpleListProperty<RAMLocation> dataProperty(){
+        if (dataProperty == null) {
+            dataProperty = new SimpleListProperty<>(this, "RAM data", null);
+        }
+        return dataProperty;
     }
 
     /**
@@ -219,7 +224,7 @@ public class RAM extends Module
      * @return a string of comment
      */
     public String getComment(int index) {
-        return data.get(index).getComment();
+        return dataField.get(index).getComment();
     }
 
     /**
@@ -229,7 +234,7 @@ public class RAM extends Module
      */
     public void setComment(int i, String value) {
         //change all tabs to spaces for compactness
-        data.get(i).setComment(value.replace('\t', ' '));
+        dataField.get(i).setComment(value.replace('\t', ' '));
     }
 
     /**
@@ -238,8 +243,8 @@ public class RAM extends Module
      * @return the source line at the given index
      */
     public SourceLine getSourceLine(int index) {
-        if (0 <= index && index < data.size())
-            return data.get(index).getSourceLine();
+        if (0 <= index && index < dataField.size())
+            return dataField.get(index).getSourceLine();
         else
             return null;
     }
@@ -250,9 +255,9 @@ public class RAM extends Module
      * @param sourceLine the new source line to be set
      */
     public void setSourceLine(int index, SourceLine sourceLine) {
-        assert 0 <= index && index < data.size() : "index out of range" +
+        assert 0 <= index && index < dataField.size() : "index out of range" +
                 "in RAM.setsourceLine";
-        this.data.get(index).setSourceLine(sourceLine);
+        this.dataField.get(index).setSourceLine(sourceLine);
     }
 
     /**
@@ -261,7 +266,7 @@ public class RAM extends Module
      * @return boolean if the line is break
      */
     public boolean getBreak(int index) {
-        return data.get(index).getBreak();
+        return dataField.get(index).getBreak();
     }
 
     /**
@@ -270,7 +275,7 @@ public class RAM extends Module
      * @return boolean value telling if it's break
      */
     public boolean breakAtAddress(int addr) {
-        return haltAtBreaks && addr >= 0 && addr < data.size() && data.get(addr).getBreak();
+        return haltAtBreaks && addr >= 0 && addr < dataField.size() && dataField.get(addr).getBreak();
     }
 
     /**
@@ -279,7 +284,7 @@ public class RAM extends Module
      * @param value boolean value to tell if break
      */
     public void setBreak(int i, boolean value) {
-        data.get(i).setBreak(value);
+        dataField.get(i).setBreak(value);
     }
 
     /**
@@ -287,7 +292,7 @@ public class RAM extends Module
      * @return the cell size
      */
     public int getCellSize() {
-        return cellSize.get();
+        return cellSizeField;
     }
 
     /**
@@ -298,18 +303,28 @@ public class RAM extends Module
      * @param newSize the new number of bits per cell
      */
     public void setCellSize(int newSize) {
-        int oldCellSize = cellSize.get();
-        cellSize.set(newSize);
+        int oldCellSize = cellSizeField;
+        cellSizeField = newSize;
+        if (cellSizeProperty != null)
+            cellSizeProperty.set(newSize);
         cellMask = 0;
-        for (int i = 0; i < cellSize.get(); i++)
+        for (int i = 0; i < cellSizeField; i++)
             cellMask = (cellMask << 1) + 1;
         // now update all the values in the data array
-        for (int i = 0; i < data.size(); i++)
-            data.get(i).setValue(data.get(i).getValue() & cellMask);
+        for (int i = 0; i < dataField.size(); i++)
+            dataField.get(i).setValue(dataField.get(i).getValue() & cellMask);
+    }
+
+    public SimpleIntegerProperty cellSizeProperty() {
+        if (cellSizeProperty == null) {
+            cellSizeProperty = new SimpleIntegerProperty(this, "cellSize", cellSizeField);
+            cellSizeProperty.addListener((obs, old, newVal) -> cellSizeField = newVal.intValue());
+        }
+        return cellSizeProperty;
     }
 
     public int getLength() {
-        return data.size();
+        return dataField.size();
     }
 
     /**
@@ -317,19 +332,29 @@ public class RAM extends Module
      * @param newLength new length of the data
      */
     public void setLength(int newLength) {
-        length.set(newLength);
-        int oldLength = data.size();
+        lengthField = newLength;
+        if (lengthProperty != null)
+            lengthProperty.set(newLength);
+        int oldLength = dataField.size();
         if (newLength == oldLength)
             return;  //no changes need to be made
 
         //update the data
         if (newLength > oldLength) //add new empty RAMLocations
             for (int i = oldLength; i < newLength; i++) {
-                data.add(new RAMLocation(i,0,this,false,"",null));
+                dataField.add(new RAMLocation(i,0,this,false,"",null));
             }
         else { //new length is shorter so remove extra RAMLocations
-            data.remove(newLength,oldLength);
+            dataField.subList(newLength,oldLength).clear();
         }
+    }
+
+    public SimpleIntegerProperty lengthProperty() {
+        if (lengthProperty == null) {
+            lengthProperty = new SimpleIntegerProperty(this, "length", lengthField);
+            lengthProperty.addListener((obs, old, newVal) -> lengthField = newVal.intValue());
+        }
+        return lengthProperty;
     }
 
     /**
@@ -358,7 +383,7 @@ public class RAM extends Module
             instrValue = (instrValue << (64 - instrLength)) >>> (64 - instrLength);
 
             totalNumBits += instrLength;
-            if ((totalNumBits + cellSize.get() - 1) / cellSize.get() + address
+            if ((totalNumBits + cellSizeField - 1) / cellSizeField + address
                     > getLength()) {
                 throw new LoadException("There is not enough " +
                         "room in RAM " + getName() + " to load the instructions " +
@@ -374,14 +399,14 @@ public class RAM extends Module
                 setSourceLine(nextAddr, nextInstr.getSourceLine());
 
             // fill up as many cells as you can
-            while (instrLength - instrIndex >= cellSize.get() - cellIndex) {
+            while (instrLength - instrIndex >= cellSizeField - cellIndex) {
                 // add instr bits to successive cells
                 long value = instrValue << instrIndex;
-                value >>>= instrLength - (cellSize.get() - cellIndex);
+                value >>>= instrLength - (cellSizeField - cellIndex);
                 cellValue |= (value & cellMask);
                 setData(nextAddr, ~cellValue); // to invoke an ChangeListener
                 setData(nextAddr, cellValue);
-                instrIndex += cellSize.get() - cellIndex;
+                instrIndex += cellSizeField - cellIndex;
                 nextAddr++;
                 cellIndex = 0;
                 cellValue = 0;
@@ -391,7 +416,7 @@ public class RAM extends Module
                 // those bits fit in the current cell
                 long value = instrValue << (64 - (instrLength - instrIndex));
                 value >>>= (64 - (instrLength - instrIndex));
-                value <<= (cellSize.get() - cellIndex) - (instrLength - instrIndex);
+                value <<= (cellSizeField - cellIndex) - (instrLength - instrIndex);
                 cellValue |= (value & cellMask);
                 cellIndex += instrLength - instrIndex;
             }
@@ -405,7 +430,7 @@ public class RAM extends Module
      * @return a clone of this object
      */
     public Object clone() {
-        return new RAM(getName(), data.size(), cellSize.get());
+        return new RAM(getName(), dataField.size(), cellSizeField);
     }
 
     /**
@@ -464,7 +489,7 @@ public class RAM extends Module
      * @return the length of address bits
      */
     public int getNumAddrBits() {
-        return 31-Integer.numberOfLeadingZeros(data.size());
+        return 31-Integer.numberOfLeadingZeros(dataField.size());
     }
 
     /**

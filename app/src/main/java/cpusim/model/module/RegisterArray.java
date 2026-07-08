@@ -25,8 +25,9 @@ package cpusim.model.module;
 
 import cpusim.model.Module;
 import javafx.beans.property.SimpleIntegerProperty;
-import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * A register array is an indexed list of any number of registers.
@@ -36,9 +37,11 @@ public class RegisterArray extends Module
 
     //------------------------
     //instance variables
-    private SimpleIntegerProperty length;
-    private SimpleIntegerProperty width;
-    private ObservableList<Register> registers;
+    private int lengthField;
+    private SimpleIntegerProperty lengthProperty;
+    private int widthField;
+    private SimpleIntegerProperty widthProperty;
+    private List<Register> registers;
     private int numIndexDigits;  //== floor(log10(length-1))+1
 
     //------------------------
@@ -62,8 +65,8 @@ public class RegisterArray extends Module
     public RegisterArray(String name, int length, int width)
     {
         super(name);
-        this.width = new SimpleIntegerProperty(width);  //used in setLength
-        this.length = new SimpleIntegerProperty(0);  //initial length value to be used in setLength
+        this.widthField = width;  //used in setLength
+        this.lengthField = 0;  //initial length value to be used in setLength
         setLength(length);  //also sets the width
     }
 
@@ -73,11 +76,11 @@ public class RegisterArray extends Module
      * @param length a positive base-10 integer specifying the number of registers in the register array.
      * @param width a positive base-10 integer that specifies the number of bits in each register in the array.
      */
-    public RegisterArray(String name, int length, int width, ObservableList registers)
+    public RegisterArray(String name, int length, int width, List<Register> registers)
     {
         super(name);
-        this.width = new SimpleIntegerProperty(width);  //used in setLength
-        this.length = new SimpleIntegerProperty(0);  //initial length value to be used in setLength
+        this.widthField = width;  //used in setLength
+        this.lengthField = 0;  //initial length value to be used in setLength
         setLength(length);  //also sets the width
         setRegisters(registers);
     }
@@ -90,7 +93,7 @@ public class RegisterArray extends Module
      */
     public int getWidth()
     {
-        return width.get();
+        return widthField;
     }
 
     /**
@@ -99,16 +102,32 @@ public class RegisterArray extends Module
      */
     public int getLength()
     {
-        return length.get();
+        return lengthField;
     }
 
     /**
      * getter of the list of registers
      * @return a list of registers
      */
-    public ObservableList<Register> registers()
+    public List<Register> registers()
     {
         return registers;
+    }
+
+    public SimpleIntegerProperty widthProperty() {
+        if (widthProperty == null) {
+            widthProperty = new SimpleIntegerProperty(this, "width", widthField);
+            widthProperty.addListener((obs, old, newVal) -> widthField = newVal.intValue());
+        }
+        return widthProperty;
+    }
+
+    public SimpleIntegerProperty lengthProperty() {
+        if (lengthProperty == null) {
+            lengthProperty = new SimpleIntegerProperty(this, "length", lengthField);
+            lengthProperty.addListener((obs, old, newVal) -> lengthField = newVal.intValue());
+        }
+        return lengthProperty;
     }
 
     /**
@@ -130,7 +149,9 @@ public class RegisterArray extends Module
      */
     public void setWidth(int width)
     {
-        this.width.set(width);
+        this.widthField = width;
+        if (widthProperty != null)
+            widthProperty.set(width);
         for (Register register : registers)
             register.setWidth(width);
     }
@@ -150,35 +171,34 @@ public class RegisterArray extends Module
 
         //now delete or add registers to the array, saving the deleted ones
         //in deletedRegisters
-        if (newLength < length.get()) {
+        if (newLength < lengthField) {
             //copy the old registers in a new shorter array
-            ObservableList<Register> newRegisters = FXCollections.observableArrayList();
+            List<Register> newRegisters = new ArrayList<>();
             for (int i = 0; i < newLength; i++)
                 newRegisters.add(registers.get(i));
 
             registers = newRegisters;
         }
-        else if (newLength >= length.get()) {
+        else if (newLength >= lengthField) {
             //save the old registers and add new ones on the end
-            ObservableList<Register> newRegisters = FXCollections.observableArrayList();
-            for (int i = 0; i < length.get(); i++) {
+            List<Register> newRegisters = new ArrayList<>();
+            for (int i = 0; i < lengthField; i++) {
                 newRegisters.add(registers.get(i));
-//                newRegisters.get(i).setName(getName() + "[" +
-//                        toStringOfLength(i, numIndexDigits) + "]");
             }
-            for (int i = length.get(); i < newLength; i++) {
+            for (int i = lengthField; i < newLength; i++) {
                 newRegisters.add(new Register(getName()+
-                        toStringOfLength(i, numIndexDigits), width.get()));
+                        toStringOfLength(i, numIndexDigits), widthField));
             }
             registers = newRegisters;
-//            deletedRegisters = null;
         }
 
         //adjust the length instance variable
-        this.length.set(newLength);
+        lengthField = newLength;
+        if (lengthProperty != null)
+            lengthProperty.set(newLength);
     }
 
-    public void setRegisters(ObservableList<Register> newRegisters){
+    public void setRegisters(List<Register> newRegisters){
         for (int i = 0; i < newRegisters.size(); i++){
             if (newRegisters.size() <= registers.size()){
                 newRegisters.get(i).copyDataTo(registers.get(i));
@@ -237,7 +257,7 @@ public class RegisterArray extends Module
                 + getLength() + "\" width=\"" + getWidth() + "\" id=\""
                 + getID() + "\" >" + nl;
         //write the descriptions of all the registers in the array
-        for(int i = 0; i < length.get(); i++)
+        for(int i = 0; i < lengthField; i++)
             result += "\t\t" + registers.get(i).getXMLDescription() + nl;
         result += "\t</RegisterArray>";
         return result;
@@ -251,7 +271,7 @@ public class RegisterArray extends Module
     {
         //does not reuse the existing array of registers, but
         //instead creates a new array of registers.
-        return new RegisterArray(getName(), length.get(), width.get(),registers());
+        return new RegisterArray(getName(), lengthField, widthField, registers());
     }
 
     /**
@@ -259,7 +279,7 @@ public class RegisterArray extends Module
      */
     public void clear()
     {
-        ObservableList<Register> registersInArray = registers();
+        List<Register> registersInArray = registers();
         for (int j = 0; j < registersInArray.size(); j++) {
             registersInArray.get(j).clear();
         }
@@ -275,9 +295,9 @@ public class RegisterArray extends Module
         assert module instanceof RegisterArray :
                 "Passed non-RegisterArray to RegisterArray.copyDataTo()";
         RegisterArray oldRegisterArray = (RegisterArray) module;
-        oldRegisterArray.setLength(length.get()); //causes the array length to change
+        oldRegisterArray.setLength(lengthField); //causes the array length to change
         oldRegisterArray.setName(getName());
-        oldRegisterArray.setWidth(width.get());  //causes all register widths to change
+        oldRegisterArray.setWidth(widthField);  //causes all register widths to change
         oldRegisterArray.setRegisters(registers);
     }
 

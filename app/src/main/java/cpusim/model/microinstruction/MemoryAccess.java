@@ -13,10 +13,14 @@ import javafx.beans.property.SimpleStringProperty;
  * NOR, or XOR on the specified registers.
  */
 public class MemoryAccess extends Microinstruction {
-    private SimpleStringProperty direction;
-    private SimpleObjectProperty<RAM> memory;
-    private SimpleObjectProperty<Register> data;
-    private SimpleObjectProperty<Register> address;
+    private String direction;
+    private SimpleStringProperty directionProperty;
+    private RAM memory;
+    private SimpleObjectProperty<RAM> memoryProperty;
+    private Register data;
+    private SimpleObjectProperty<Register> dataProperty;
+    private Register address;
+    private SimpleObjectProperty<Register> addressProperty;
 
 
     /**
@@ -36,10 +40,14 @@ public class MemoryAccess extends Microinstruction {
               Register data,
               Register address){
         super(name, machine);
-        this.direction = new SimpleStringProperty(direction);
-        this.memory = new SimpleObjectProperty<>(memory);
-        this.data = new SimpleObjectProperty<>(data);
-        this.address = new SimpleObjectProperty<>(address);
+        this.direction = direction;
+        this.directionProperty = null;
+        this.memory = memory;
+        this.memoryProperty = null;
+        this.data = data;
+        this.dataProperty = null;
+        this.address = address;
+        this.addressProperty = null;
     }
 
     /**
@@ -47,7 +55,7 @@ public class MemoryAccess extends Microinstruction {
      * @return the name of the register.
      */
     public RAM getMemory(){
-        return memory.get();
+        return memory;
     }
 
     /**
@@ -55,7 +63,9 @@ public class MemoryAccess extends Microinstruction {
      * @param newMemory the new source register for the logical microinstruction.
      */
     public void setMemory(RAM newMemory){
-        memory.set(newMemory);
+        memory = newMemory;
+        if (memoryProperty != null)
+            memoryProperty.set(newMemory);
     }
 
     /**
@@ -63,7 +73,7 @@ public class MemoryAccess extends Microinstruction {
      * @return the name of the register.
      */
     public Register getData(){
-        return data.get();
+        return data;
     }
 
     /**
@@ -71,7 +81,9 @@ public class MemoryAccess extends Microinstruction {
      * @param newData the new source register for the logical microinstruction.
      */
     public void setData(Register newData){
-        data.set(newData);
+        data = newData;
+        if (dataProperty != null)
+            dataProperty.set(newData);
     }
 
     /**
@@ -79,7 +91,7 @@ public class MemoryAccess extends Microinstruction {
      * @return the name of the register.
      */
     public Register getAddress(){
-        return address.get();
+        return address;
     }
 
     /**
@@ -87,7 +99,9 @@ public class MemoryAccess extends Microinstruction {
      * @param newAddress the new source register for the logical microinstruction.
      */
     public void setAddress(Register newAddress){
-        address.set(newAddress);
+        address = newAddress;
+        if (addressProperty != null)
+            addressProperty.set(newAddress);
     }
 
     /**
@@ -95,7 +109,7 @@ public class MemoryAccess extends Microinstruction {
      * @return the name of the register.
      */
     public String getDirection(){
-        return direction.get();
+        return direction;
     }
 
     /**
@@ -103,9 +117,43 @@ public class MemoryAccess extends Microinstruction {
      * @param newDirection the new destination for the logical microinstruction.
      */
     public void setDirection(String newDirection){
-        direction.set(newDirection);
+        direction = newDirection;
+        if (directionProperty != null)
+            directionProperty.set(newDirection);
     }
-    
+
+    public SimpleStringProperty directionProperty() {
+        if (directionProperty == null) {
+            directionProperty = new SimpleStringProperty(this, "direction", direction);
+            directionProperty.addListener((obs, old, nue) -> direction = nue);
+        }
+        return directionProperty;
+    }
+
+    public SimpleObjectProperty<RAM> memoryProperty() {
+        if (memoryProperty == null) {
+            memoryProperty = new SimpleObjectProperty<>(this, "memory", memory);
+            memoryProperty.addListener((obs, old, nue) -> memory = nue);
+        }
+        return memoryProperty;
+    }
+
+    public SimpleObjectProperty<Register> dataProperty() {
+        if (dataProperty == null) {
+            dataProperty = new SimpleObjectProperty<>(this, "data", data);
+            dataProperty.addListener((obs, old, nue) -> data = nue);
+        }
+        return dataProperty;
+    }
+
+    public SimpleObjectProperty<Register> addressProperty() {
+        if (addressProperty == null) {
+            addressProperty = new SimpleObjectProperty<>(this, "address", address);
+            addressProperty.addListener((obs, old, nue) -> address = nue);
+        }
+        return addressProperty;
+    }
+
     /**
      * returns the class of the microinstruction
      * @return the class of the microinstruction
@@ -144,41 +192,28 @@ public class MemoryAccess extends Microinstruction {
      */
     public void execute()
     {
-        int addressValue = (int) address.get().getValue();
+        int addressValue = (int) address.getValue();
         if( addressValue < 0 ) {
             //change it to positive if address width < 32 bits
             //note:  We don't need to worry about addresses with width = 32
             //       since Java arrays (which are used to store the bytes of RAM)
             //       can have size at most 2^31-1, so if an address register
             //       has width 32, only positive values are legal.
-            int addrWidth = address.get().getWidth();
+            int addrWidth = address.getWidth();
             if( addrWidth < 32 ) {
                 addressValue += (1 << addrWidth);
             }
         }
-        int numBits = data.get().getWidth();
-        if (direction.get().equals("read")) {
-            long value = memory.get().getData(addressValue, numBits);
-            data.get().setValue(value);
-//            if( memory.get().breakAtAddress(addressValue))
-//                throw new BreakException("Break in " + memory.get().getName() +
-//                        " read at address " + addressValue,
-//                        addressValue, memory.get());
+        int numBits = data.getWidth();
+        if (direction.equals("read")) {
+            long value = memory.getData(addressValue, numBits);
+            data.setValue(value);
         }
         else {
-            assert direction.get().equals("write") : "Illegal direction " +
-                    direction.get() + " in MemoryAccess micro " + getName();
-            long value = data.get().getValue();
-            memory.get().setData(addressValue, value, numBits);
-            //it would seem like the next statement should be added to the
-            //end of RAM.setData, but that method is called when the user
-            //manually edits the data in the RAM and we don't want a break
-            //to be called in that case(?).  But there should be a better way
-            //to do this.
-//            if (memory.get().breakAtAddress(addressValue))
-//                throw new BreakException("Break in " + memory.get().getName() +
-//                        " write at address " + addressValue,
-//                        addressValue, memory.get());
+            assert direction.equals("write") : "Illegal direction " +
+                    direction + " in MemoryAccess micro " + getName();
+            long value = data.getValue();
+            memory.setData(addressValue, value, numBits);
         }
     }
 
@@ -215,6 +250,6 @@ public class MemoryAccess extends Microinstruction {
      * @return boolean value true if this micro used the module
      */
     public boolean uses(Module m){
-        return (m == memory.get() || m == data.get() || m == address.get());
+        return (m == memory || m == data || m == address);
     }
 }

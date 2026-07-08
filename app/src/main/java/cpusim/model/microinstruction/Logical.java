@@ -12,10 +12,14 @@ import javafx.beans.property.SimpleStringProperty;
  * NOR, or XOR on the specified registers.
  */
 public class Logical extends Microinstruction {
-    private SimpleStringProperty type;
-    private SimpleObjectProperty<Register> source1;
-    private SimpleObjectProperty<Register> source2;
-    private SimpleObjectProperty<Register> destination;
+    private String type;
+    private SimpleStringProperty typeProperty;
+    private Register source1;
+    private SimpleObjectProperty<Register> source1Property;
+    private Register source2;
+    private SimpleObjectProperty<Register> source2Property;
+    private Register destination;
+    private SimpleObjectProperty<Register> destinationProperty;
 
     /**
      * Constructor
@@ -34,10 +38,14 @@ public class Logical extends Microinstruction {
                    Register source2,
                    Register destination){
         super(name, machine);
-        this.type = new SimpleStringProperty(type);
-        this.source1 = new SimpleObjectProperty<>(source1);
-        this.source2 = new SimpleObjectProperty<>(source2);
-        this.destination = new SimpleObjectProperty<>(destination);
+        this.type = type;
+        this.typeProperty = null;
+        this.source1 = source1;
+        this.source1Property = null;
+        this.source2 = source2;
+        this.source2Property = null;
+        this.destination = destination;
+        this.destinationProperty = null;
     }
 
     /**
@@ -45,7 +53,7 @@ public class Logical extends Microinstruction {
      * @return the name of the register.
      */
     public Register getSource1(){
-        return source1.get();
+        return source1;
     }
 
     /**
@@ -53,7 +61,9 @@ public class Logical extends Microinstruction {
      * @param newSource1 the new source register for the logical microinstruction.
      */
     public void setSource1(Register newSource1){
-        source1.set(newSource1);
+        source1 = newSource1;
+        if (source1Property != null)
+            source1Property.set(newSource1);
     }
 
     /**
@@ -61,7 +71,7 @@ public class Logical extends Microinstruction {
      * @return the name of the register.
      */
     public Register getSource2(){
-        return source2.get();
+        return source2;
     }
 
     /**
@@ -69,7 +79,9 @@ public class Logical extends Microinstruction {
      * @param newSource2 the new source register for the logical microinstruction.
      */
     public void setSource2(Register newSource2){
-        source2.set(newSource2);
+        source2 = newSource2;
+        if (source2Property != null)
+            source2Property.set(newSource2);
     }
 
     /**
@@ -77,7 +89,7 @@ public class Logical extends Microinstruction {
      * @return the name of the register.
      */
     public Register getDestination(){
-        return destination.get();
+        return destination;
     }
 
     /**
@@ -85,7 +97,9 @@ public class Logical extends Microinstruction {
      * @param newDestination the new destination for the logical microinstruction.
      */
     public void setDestination(Register newDestination){
-        destination.set(newDestination);
+        destination = newDestination;
+        if (destinationProperty != null)
+            destinationProperty.set(newDestination);
     }
 
     /**
@@ -93,7 +107,7 @@ public class Logical extends Microinstruction {
      * @return type of shift as a string.
      */
     public String getType(){
-        return type.get();
+        return type;
     }
 
     /**
@@ -101,9 +115,43 @@ public class Logical extends Microinstruction {
      * @param newType the new string of type.
      */
     public void setType(String newType){
-        type.set(newType);
+        type = newType;
+        if (typeProperty != null)
+            typeProperty.set(newType);
     }
-    
+
+    public SimpleStringProperty typeProperty() {
+        if (typeProperty == null) {
+            typeProperty = new SimpleStringProperty(this, "type", type);
+            typeProperty.addListener((obs, old, nue) -> type = nue);
+        }
+        return typeProperty;
+    }
+
+    public SimpleObjectProperty<Register> source1Property() {
+        if (source1Property == null) {
+            source1Property = new SimpleObjectProperty<>(this, "source1", source1);
+            source1Property.addListener((obs, old, nue) -> source1 = nue);
+        }
+        return source1Property;
+    }
+
+    public SimpleObjectProperty<Register> source2Property() {
+        if (source2Property == null) {
+            source2Property = new SimpleObjectProperty<>(this, "source2", source2);
+            source2Property.addListener((obs, old, nue) -> source2 = nue);
+        }
+        return source2Property;
+    }
+
+    public SimpleObjectProperty<Register> destinationProperty() {
+        if (destinationProperty == null) {
+            destinationProperty = new SimpleObjectProperty<>(this, "destination", destination);
+            destinationProperty.addListener((obs, old, nue) -> destination = nue);
+        }
+        return destinationProperty;
+    }
+
     /**
      * returns the class of the microinstruction
      * @return the class of the microinstruction
@@ -142,24 +190,24 @@ public class Logical extends Microinstruction {
      */
     public void execute()
     {
-        long op1 = source1.get().getValue();
-        long op2 = source2.get().getValue();
+        long op1 = source1.getValue();
+        long op2 = source2.getValue();
         long result = 0;
 
-        if (type.get().equals("AND"))
+        if (type.equals("AND"))
             result = op1 & op2;
-        else if (type.get().equals("OR"))
+        else if (type.equals("OR"))
             result = op1 | op2;
-        else if (type.get().equals("NAND"))
+        else if (type.equals("NAND"))
             result = ~(op1 & op2);
-        else if (type.get().equals("NOR"))
+        else if (type.equals("NOR"))
             result = ~(op1 | op2);
-        else if (type.get().equals("XOR"))
+        else if (type.equals("XOR"))
             result = op1 ^ op2;
-        else if (type.get().equals("NOT"))
+        else if (type.equals("NOT"))
             result = ~op1;
 
-        destination.get().setValue(result);
+        destination.setValue(result);
     }
 
     /**
@@ -192,7 +240,7 @@ public class Logical extends Microinstruction {
      * @return boolean value true if this micro used the module
      */
     public boolean uses(Module m){
-        return (m == source1.get() || m == source2.get() || m == destination.get());
+        return (m == source1 || m == source2 || m == destination);
     }
 
 }

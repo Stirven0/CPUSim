@@ -17,7 +17,8 @@ import javafx.beans.property.SimpleIntegerProperty;
  */
 public class Branch extends Microinstruction
 {
-    private SimpleIntegerProperty amount;
+    private int amount;
+    private SimpleIntegerProperty amountProperty;
     private ControlUnit controlUnit;
 
     /**
@@ -33,7 +34,8 @@ public class Branch extends Microinstruction
                   ControlUnit controlUnit)
     {
         super(name, machine);
-        this.amount = new SimpleIntegerProperty(amount);
+        this.amount = amount;
+        this.amountProperty = null;
         this.controlUnit = controlUnit;
     }
 
@@ -44,7 +46,7 @@ public class Branch extends Microinstruction
      */
     public Integer getAmount()
     {
-        return amount.get();
+        return amount;
     }
 
     /**
@@ -54,9 +56,19 @@ public class Branch extends Microinstruction
      */
     public void setAmount(Integer newAmount)
     {
-        amount.set(newAmount);
+        amount = newAmount;
+        if (amountProperty != null)
+            amountProperty.set(newAmount);
     }
-    
+
+    public SimpleIntegerProperty amountProperty() {
+        if (amountProperty == null) {
+            amountProperty = new SimpleIntegerProperty(this, "amount", amount);
+            amountProperty.addListener((obs, old, nue) -> amount = ((Number) nue).intValue());
+        }
+        return amountProperty;
+    }
+
     /**
      * returns the class of the microinstruction
      * @return the class of the microinstruction
@@ -81,7 +93,7 @@ public class Branch extends Microinstruction
      */
     public void execute()
     {
-        controlUnit.incrementMicroIndex(amount.get());
+        controlUnit.incrementMicroIndex(amount);
     }
 
     /**

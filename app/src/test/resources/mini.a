@@ -1,0 +1,7 @@
+; Mini test: read two numbers, add them, output the sum
+input
+store 14
+input
+add 14
+output
+stop

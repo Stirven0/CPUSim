@@ -13,6 +13,7 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 
 import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Class used to hold field options for each field of 
@@ -32,21 +33,28 @@ public class Field implements NamedObject, Cloneable
     }
 
     // The name of the field
-    private SimpleStringProperty name;
+    private String nameField;
+    private SimpleStringProperty nameProperty;
     // One of the three values of enum Type
-    private SimpleObjectProperty<Type> type;
+    private Type typeField;
+    private SimpleObjectProperty<Type> typeProperty;
     // The number of bits of the field
-    private SimpleIntegerProperty numBits;
+    private int numBitsField;
+    private SimpleIntegerProperty numBitsProperty;
     // Absolute or pc relative
-    private SimpleObjectProperty<Relativity> relativity;
+    private Relativity relativityField;
+    private SimpleObjectProperty<Relativity> relativityProperty;
     // The acceptable values for this field
-    private ObservableList<FieldValue> values;
+    private List<FieldValue> valuesField;
+    private ObservableList<FieldValue> valuesProperty;
     // The value to use if optional or ignored
-    private SimpleLongProperty defaultValue;
+    private long defaultValueField;
+    private SimpleLongProperty defaultValueProperty;
 
     // If true, allows only signed 2's complement values
     // If false, allows only unsigned binary values
-    private SimpleBooleanProperty signed;
+    private boolean signedField;
+    private SimpleBooleanProperty signedProperty;
 
     private String ID; //used for saving to XML
 
@@ -65,8 +73,7 @@ public class Field implements NamedObject, Cloneable
      * @param name - The name of the field.
      */
     public Field(String name) {
-        this(name, Type.required, 0, Relativity.absolute, FXCollections
-                .observableArrayList(new ArrayList<>()), 0, true);
+        this(name, Type.required, 0, Relativity.absolute, new ArrayList<>(), 0, true);
     }
 
     /**
@@ -81,14 +88,21 @@ public class Field implements NamedObject, Cloneable
      * @param signed - Whether or not the Field is a signed int.
      */
     public Field(String name, Type type, int length, Relativity relativity,
-                 ObservableList<FieldValue> values, long defaultValue, boolean signed) {
-        this.name = new SimpleStringProperty(name);
-        this.type = new SimpleObjectProperty<>(type);
-        this.numBits = new SimpleIntegerProperty(length);
-        this.relativity = new SimpleObjectProperty<>(relativity);
-        this.defaultValue = new SimpleLongProperty(defaultValue);
-        this.signed = new SimpleBooleanProperty(signed);
-        this.values = values;
+                 List<FieldValue> values, long defaultValue, boolean signed) {
+        nameField = name;
+        nameProperty = null;
+        typeField = type;
+        typeProperty = null;
+        numBitsField = length;
+        numBitsProperty = null;
+        relativityField = relativity;
+        relativityProperty = null;
+        defaultValueField = defaultValue;
+        defaultValueProperty = null;
+        signedField = signed;
+        signedProperty = null;
+        valuesField = values;
+        valuesProperty = null;
 
         String s = super.toString();
         int index = s.indexOf('@');
@@ -103,60 +117,80 @@ public class Field implements NamedObject, Cloneable
     ////////////////// Setters and getters //////////////////
 
     public String getName() {
-        return name.get();
+        return nameField;
     }
 
     public void setName(String name) {
-        this.name.set(name);
+        nameField = name;
+        if (nameProperty != null)
+            nameProperty.set(name);
     }
 
     public Type getType() {
-        return type.get();
+        return typeField;
     }
 
     public void setType(Type type) {
-        this.type.set(type);
+        typeField = type;
+        if (typeProperty != null)
+            typeProperty.set(type);
     }
 
     public int getNumBits() {
-        return numBits.get();
+        return numBitsField;
     }
 
     public void setNumBits(int numBits) {
-        this.numBits.set(numBits);
+        numBitsField = numBits;
+        if (numBitsProperty != null)
+            numBitsProperty.set(numBits);
     }
 
     public Relativity getRelativity() {
-        return relativity.get();
+        return relativityField;
     }
 
     public void setRelativity(Relativity relativity) {
-        this.relativity.set(relativity);
+        relativityField = relativity;
+        if (relativityProperty != null)
+            relativityProperty.set(relativity);
     }
 
-    public ObservableList<FieldValue> getValues() { return values; }
+    public List<FieldValue> getValues() { return valuesField; }
 
-    public void setValues(ObservableList<FieldValue> values) {
-        this.values = values;
+    public void setValues(List<FieldValue> values) {
+        valuesField = values;
+        if (valuesProperty != null) {
+            valuesProperty.setAll(values);
+        }
     }
 
     public long getDefaultValue() {
-        return defaultValue.get();
+        return defaultValueField;
     }
 
-    public void setDefaultValue(long defaultValue) { this.defaultValue.set
-            (defaultValue); }
+    public void setDefaultValue(long defaultValue) {
+        defaultValueField = defaultValue;
+        if (defaultValueProperty != null)
+            defaultValueProperty.set(defaultValue);
+    }
 
     public boolean isSigned() {
-        return signed.get();
+        return signedField;
     }
 
     public void setSigned(boolean signed) {
-        this.signed.set(signed);
+        signedField = signed;
+        if (signedProperty != null)
+            signedProperty.set(signed);
     }
 
     public SimpleBooleanProperty signedProperty() {
-        return signed;
+        if (signedProperty == null) {
+            signedProperty = new SimpleBooleanProperty(this, "signed", signedField);
+            signedProperty.addListener((obs, old, nue) -> signedField = nue);
+        }
+        return signedProperty;
     }
 
     public String getID() {
@@ -199,7 +233,7 @@ public class Field implements NamedObject, Cloneable
      * Gives a string representation of this object.
      */
     public String toString() {
-        return name.get();
+        return nameField;
     }
 
     /**
@@ -212,14 +246,20 @@ public class Field implements NamedObject, Cloneable
         } catch (CloneNotSupportedException e) {
             e.printStackTrace(); //should never happen since Fields implement Cloneable
         }
-        c.name = new SimpleStringProperty(name.get());
-        c.type = new SimpleObjectProperty<>(type.get());
-        c.numBits = new SimpleIntegerProperty(numBits.get());
-        c.relativity = new SimpleObjectProperty<>(relativity.get());
-        c.defaultValue = new SimpleLongProperty(defaultValue.get());
-        c.signed = new SimpleBooleanProperty(signed.get());
-        c.values = FXCollections.observableArrayList(new ArrayList<>());
-        c.values.addAll(this.values); // don't clone the FieldValues
+        c.nameField = nameField;
+        c.nameProperty = null;
+        c.typeField = typeField;
+        c.typeProperty = null;
+        c.numBitsField = numBitsField;
+        c.numBitsProperty = null;
+        c.relativityField = relativityField;
+        c.relativityProperty = null;
+        c.defaultValueField = defaultValueField;
+        c.defaultValueProperty = null;
+        c.signedField = signedField;
+        c.signedProperty = null;
+        c.valuesField = new ArrayList<>(valuesField);
+        c.valuesProperty = null;
 
         String s = super.toString();
         int index = s.indexOf('@');
@@ -235,11 +275,10 @@ public class Field implements NamedObject, Cloneable
     /**
      * clones the list of FieldValues
      * @param values the list of FieldValues to be cloned
-     * @return the new list of clones of hte FieldValues
+     * @return the new list of clones of the FieldValues
      */
-    private ObservableList<FieldValue> copyOfFieldValues(ObservableList<FieldValue>
-                                                                 values) {
-        ObservableList<FieldValue> result = FXCollections.observableArrayList();
+    private List<FieldValue> copyOfFieldValues(List<FieldValue> values) {
+        List<FieldValue> result = new ArrayList<>();
         for (FieldValue value : values) {
             result.add(new FieldValue(value.getName(), value.getValue()));
         }
@@ -258,7 +297,7 @@ public class Field implements NamedObject, Cloneable
                 "\" type=\"" + getType() + "\" numBits=\"" + getNumBits() + "\" " +
                 "relativity=\"" + getRelativity() + "\" signed=\"" + isSigned() + "\" " +
                 "defaultValue=\"" + getDefaultValue() + "\" id=\"" + getID() + "\">" + nl;
-        for (FieldValue value : values)
+        for (FieldValue value : valuesField)
             result += indent + "\t" + value.getXMLDescription() + nl;
         result += indent + "</Field>";
         return result;
@@ -270,15 +309,15 @@ public class Field implements NamedObject, Cloneable
      * @return Gives an HTML description of this Field.
      */
     public String getHTMLDescription() {
-        String result = "<TR><TD>" + HtmlEncoder.sEncode(name.get()) + "</TD><TD>" +
+        String result = "<TR><TD>" + HtmlEncoder.sEncode(nameField) + "</TD><TD>" +
                 getType() + "</TD><TD>" + getNumBits() + "</TD><TD>" + getRelativity()
                 + "</TD><TD>" + isSigned() +
                 // "</TD><TD>" + offset +  //offset is not yet used
                 "</TD><TD>" + getDefaultValue() + "</TD><TD>";
-        if (values.size() == 0) {
+        if (valuesField.size() == 0) {
             result += HtmlEncoder.sEncode("<any>");
         }
-        for (FieldValue fieldValue : values) {
+        for (FieldValue fieldValue : valuesField) {
             result += HtmlEncoder.sEncode(fieldValue.getName() + "=") + fieldValue
                     .getValue() + "<BR>";
         }

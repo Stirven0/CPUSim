@@ -26,11 +26,16 @@ import javafx.beans.property.SimpleStringProperty;
  * in the destination register.
  */
 public class Shift extends Microinstruction{
-    private SimpleObjectProperty<Register> source;
-    private SimpleObjectProperty<Register> destination;
-    private SimpleStringProperty type;
-    private SimpleStringProperty direction;
-    private SimpleIntegerProperty distance;
+    private Register source;
+    private SimpleObjectProperty<Register> sourceProperty;
+    private Register destination;
+    private SimpleObjectProperty<Register> destinationProperty;
+    private String type;
+    private SimpleStringProperty typeProperty;
+    private String direction;
+    private SimpleStringProperty directionProperty;
+    private int distance;
+    private SimpleIntegerProperty distanceProperty;
 
     /**
      * Constructor
@@ -51,11 +56,16 @@ public class Shift extends Microinstruction{
                  String direction,
                  Integer distance){
         super(name, machine);
-        this.source = new SimpleObjectProperty<>(source);
-        this.destination = new SimpleObjectProperty<>(destination);
-        this.type = new SimpleStringProperty(type);
-        this.direction = new SimpleStringProperty(direction);
-        this.distance = new SimpleIntegerProperty(distance);
+        this.source = source;
+        this.sourceProperty = null;
+        this.destination = destination;
+        this.destinationProperty = null;
+        this.type = type;
+        this.typeProperty = null;
+        this.direction = direction;
+        this.directionProperty = null;
+        this.distance = distance;
+        this.distanceProperty = null;
     }
 
     /**
@@ -63,7 +73,7 @@ public class Shift extends Microinstruction{
      * @return the name of the register.
      */
     public Register getSource(){
-        return source.get();
+        return source;
     }
 
     /**
@@ -71,7 +81,9 @@ public class Shift extends Microinstruction{
      * @param newSource the new source register for the shift microinstruction.
      */
     public void setSource(Register newSource){
-        source.set(newSource);
+        source = newSource;
+        if (sourceProperty != null)
+            sourceProperty.set(newSource);
     }
 
     /**
@@ -79,7 +91,7 @@ public class Shift extends Microinstruction{
      * @return the name of the register.
      */
     public Register getDestination(){
-        return destination.get();
+        return destination;
     }
 
     /**
@@ -87,7 +99,9 @@ public class Shift extends Microinstruction{
      * @param newDestination the new destination for the shift microinstruction.
      */
     public void setDestination(Register newDestination){
-        destination.set(newDestination);
+        destination = newDestination;
+        if (destinationProperty != null)
+            destinationProperty.set(newDestination);
     }
 
     /**
@@ -95,7 +109,7 @@ public class Shift extends Microinstruction{
      * @return type of shift as a string.
      */
     public String getType(){
-        return type.get();
+        return type;
     }
 
     /**
@@ -103,7 +117,9 @@ public class Shift extends Microinstruction{
      * @param newType the new string of type.
      */
     public void setType(String newType){
-        type.set(newType);
+        type = newType;
+        if (typeProperty != null)
+            typeProperty.set(newType);
     }
 
     /**
@@ -111,7 +127,7 @@ public class Shift extends Microinstruction{
      * @return type of shift as a string.
      */
     public String getDirection(){
-        return direction.get();
+        return direction;
     }
 
     /**
@@ -119,7 +135,9 @@ public class Shift extends Microinstruction{
      * @param newDirection the new string of type.
      */
     public void setDirection(String newDirection){
-        direction.set(newDirection);
+        direction = newDirection;
+        if (directionProperty != null)
+            directionProperty.set(newDirection);
     }
 
     /**
@@ -127,7 +145,7 @@ public class Shift extends Microinstruction{
      * @return the distance as an integer.
      */
     public Integer getDistance(){
-        return distance.get();
+        return distance;
     }
 
     /**
@@ -135,9 +153,51 @@ public class Shift extends Microinstruction{
      * @param newDistance the new integer of distance.
      */
     public void setDistance(Integer newDistance){
-        distance.set(newDistance);
+        distance = newDistance;
+        if (distanceProperty != null)
+            distanceProperty.set(newDistance);
     }
-    
+
+    public SimpleObjectProperty<Register> sourceProperty() {
+        if (sourceProperty == null) {
+            sourceProperty = new SimpleObjectProperty<>(this, "source", source);
+            sourceProperty.addListener((obs, old, nue) -> source = nue);
+        }
+        return sourceProperty;
+    }
+
+    public SimpleObjectProperty<Register> destinationProperty() {
+        if (destinationProperty == null) {
+            destinationProperty = new SimpleObjectProperty<>(this, "destination", destination);
+            destinationProperty.addListener((obs, old, nue) -> destination = nue);
+        }
+        return destinationProperty;
+    }
+
+    public SimpleStringProperty typeProperty() {
+        if (typeProperty == null) {
+            typeProperty = new SimpleStringProperty(this, "type", type);
+            typeProperty.addListener((obs, old, nue) -> type = nue);
+        }
+        return typeProperty;
+    }
+
+    public SimpleStringProperty directionProperty() {
+        if (directionProperty == null) {
+            directionProperty = new SimpleStringProperty(this, "direction", direction);
+            directionProperty.addListener((obs, old, nue) -> direction = nue);
+        }
+        return directionProperty;
+    }
+
+    public SimpleIntegerProperty distanceProperty() {
+        if (distanceProperty == null) {
+            distanceProperty = new SimpleIntegerProperty(this, "distance", distance);
+            distanceProperty.addListener((obs, old, nue) -> distance = ((Number) nue).intValue());
+        }
+        return distanceProperty;
+    }
+
     /**
      * returns the class of the microinstruction
      * @return the class of the microinstruction
@@ -177,44 +237,44 @@ public class Shift extends Microinstruction{
      */
     public void execute()
     {
-        long width = source.get().getWidth();
-        long value = source.get().getValue() << (64 - width);
+        long width = source.getWidth();
+        long value = source.getValue() << (64 - width);
 
-        if (type.get().equals("logical") && direction.get().equals("left")) {
-            value = value << distance.get();
+        if (type.equals("logical") && direction.equals("left")) {
+            value = value << distance;
             value = value >> (64 - width);
         }
-        else if (type.get().equals("logical") && direction.get().equals("right")) {
+        else if (type.equals("logical") && direction.equals("right")) {
             value = value >>> (64 - width);
-            value = value >>> distance.get();
+            value = value >>> distance;
         }
-        else if (type.get().equals("arithmetic") && direction.get().equals("left")) {
-            value = value << distance.get();
+        else if (type.equals("arithmetic") && direction.equals("left")) {
+            value = value << distance;
             value = value >> (64 - width);
         }
-        else if (type.get().equals("arithmetic") && direction.get().equals("right")) {
+        else if (type.equals("arithmetic") && direction.equals("right")) {
             value = value >> (64 - width);
-            value = value >> distance.get();
+            value = value >> distance;
         }
-        else if (type.get().equals("cyclic") && direction.get().equals("left")) {
+        else if (type.equals("cyclic") && direction.equals("left")) {
             long temp = value;
-            value = value << distance.get();
-            temp = temp >>> (width - distance.get());
+            value = value << distance;
+            temp = temp >>> (width - distance);
             value = value | temp;
             value = value >> (64 - width);
         }
         else {
-            assert type.get().equals("cyclic") &&
-                    direction.get().equals("right") : "Illegal type " +
+            assert type.equals("cyclic") &&
+                    direction.equals("right") : "Illegal type " +
                     "or direction in Shift micro " +
                     getName();
             long temp = value;
-            value = value >>> distance.get();
-            temp = temp << (width - distance.get());
+            value = value >>> distance;
+            temp = temp << (width - distance);
             value = value | temp;
             value = value >> (64 - width);
         }
-        destination.get().setValue(value);
+        destination.setValue(value);
     }
 
     /**
@@ -249,6 +309,6 @@ public class Shift extends Microinstruction{
      * @return boolean value true if this micro used the module
      */
     public boolean uses(Module m){
-        return (m == source.get() || m == destination.get());
+        return (m == source || m == destination);
     }
 }

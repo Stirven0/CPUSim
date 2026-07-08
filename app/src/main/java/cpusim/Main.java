@@ -109,6 +109,7 @@ public class Main {
                 errorMessage += ".\n" + ex.getMessage();
             }
             System.out.println(errorMessage);
+            ex.printStackTrace();
             return;
         }
         final Machine machine = reader.getMachine();

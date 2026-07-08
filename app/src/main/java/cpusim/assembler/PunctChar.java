@@ -17,44 +17,56 @@ import cpusim.xml.HtmlEncoder;
 public class PunctChar {
     public enum Use {symbol, label, comment, pseudo, token, illegal}
 
-    private final SimpleStringProperty ch;
-    private SimpleObjectProperty<Use> use;
+    private String chField;
+    private SimpleStringProperty chProperty;
+    private Use useField;
+    private SimpleObjectProperty<Use> useProperty;
 
     public PunctChar(char c, Use u) {
-        ch = new SimpleStringProperty();
-        ch.setValue(String.valueOf(c)); 
-        use = new SimpleObjectProperty<>();
-        use.setValue(u);
+        chField = String.valueOf(c);
+        chProperty = null;
+        useField = u;
+        useProperty = null;
     }
 
     public char getChar() {
-        return ch.get().charAt(0);
+        return chField.charAt(0);
     }
 
     public Use getUse() {
-        return use.get();
+        return useField;
     }
 
     public void setUse(Use u) {
-    	use.setValue(u);
+    	useField = u;
+    	if (useProperty != null)
+    	    useProperty.set(u);
     }
 
     public String getXMLDescription(String indent) {
         return indent + "<PunctChar char=\"" + HtmlEncoder.sEncode(getChar() + "") +
-                "\" use=\"" + use.get() + "\" />";
+                "\" use=\"" + useField + "\" />";
     }
 
     public String getHTMLDescription() {
         return "<TR><TD>" + HtmlEncoder.sEncode(getChar() + "") + "</TD><TD>" +
-                use.get() + "</TD></TR>";
+                useField + "</TD></TR>";
     }
     
     public SimpleStringProperty CharProperty() {
-    	return ch;
+        if (chProperty == null) {
+            chProperty = new SimpleStringProperty(this, "char", chField);
+            chProperty.addListener((obs, old, nue) -> chField = nue);
+        }
+    	return chProperty;
     }
     
     public SimpleObjectProperty<Use> UseProperty() {
-    	return use;
+        if (useProperty == null) {
+            useProperty = new SimpleObjectProperty<>(this, "use", useField);
+            useProperty.addListener((obs, old, nue) -> useField = nue);
+        }
+    	return useProperty;
     }
     
     public PunctChar copy() {

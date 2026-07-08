@@ -358,8 +358,7 @@ public class MachineReader implements CPUSimConstants
                     "(2^" + (numBits - 1) + "-1).");
         }
 
-        Field f = new Field(name, type, numBits, rel, FXCollections.observableArrayList
-                (new ArrayList<>()), defaultValue, signed);
+        Field f = new Field(name, type, numBits, rel, new ArrayList<>(), defaultValue, signed);
         machine.getFields().add(f);
         fields.put(name, f);
     }
@@ -435,7 +434,7 @@ public class MachineReader implements CPUSimConstants
         }
         else {
             r = new Register(name, width, initialValue, readOnly);
-            ((ObservableList<Register>) machine.getModule("registers")).add(r);
+            ((List<Register>) machine.getModule("registers")).add(r);
         }
         components.put(id, r);
     }
@@ -477,7 +476,7 @@ public class MachineReader implements CPUSimConstants
         RegisterArray r = new RegisterArray(name, length, width);
         String id = attrs.getValue("id");
         components.put(id, r);
-        ((ObservableList<RegisterArray>) machine.getModule("registerArrays")).add(r);
+        ((List<RegisterArray>) machine.getModule("registerArrays")).add(r);
 
         //now prepare for reading in the registers
         currentRegisterArray = r;
@@ -523,7 +522,7 @@ public class MachineReader implements CPUSimConstants
         ConditionBit c = new ConditionBit(name, machine, register, bit, halt);
         String id = attrs.getValue("id");
         components.put(id, c);
-        ((ObservableList<ConditionBit>) machine.getModule("conditionBits")).add(c);
+        ((List<ConditionBit>) machine.getModule("conditionBits")).add(c);
     }
 
     //--------------------------
@@ -568,7 +567,7 @@ public class MachineReader implements CPUSimConstants
         RAM ram = new RAM(name, length, cellSize);
         String id = attrs.getValue("id");
         components.put(id, ram);
-        ((ObservableList<RAM>) machine.getModule("rams")).add(ram);
+        ((List<RAM>) machine.getModule("rams")).add(ram);
     }
 
     //--------------------------

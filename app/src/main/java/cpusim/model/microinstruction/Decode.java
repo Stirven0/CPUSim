@@ -21,7 +21,8 @@ import java.util.List;
  */
 public class Decode extends Microinstruction
 {
-    private SimpleObjectProperty<Register> ir;
+    private Register ir;
+    private SimpleObjectProperty<Register> irProperty;
 
     /**
      * Constructor
@@ -34,7 +35,8 @@ public class Decode extends Microinstruction
     public Decode(String name, Machine machine,
                   Register ir){
         super(name, machine);
-        this.ir = new SimpleObjectProperty<>(ir);
+        this.ir = ir;
+        this.irProperty = null;
     }
 
     /**
@@ -43,7 +45,7 @@ public class Decode extends Microinstruction
      * @return the integer value of the field.
      */
     public Register getIr(){
-        return ir.get();
+        return ir;
     }
 
     /**
@@ -52,7 +54,17 @@ public class Decode extends Microinstruction
      * @param newIr the new value for the field.
      */
     public void setIr(Register newIr){
-        ir.set(newIr);
+        ir = newIr;
+        if (irProperty != null)
+            irProperty.set(newIr);
+    }
+
+    public SimpleObjectProperty<Register> irProperty() {
+        if (irProperty == null) {
+            irProperty = new SimpleObjectProperty<>(this, "ir", ir);
+            irProperty.addListener((obs, old, nue) -> ir = nue);
+        }
+        return irProperty;
     }
 
     public Machine getMachine(){
@@ -62,7 +74,7 @@ public class Decode extends Microinstruction
     public void setMachine(Machine newMachine){
         this.machine = newMachine;
     }
-    
+
     /**
      * returns the class of the microinstruction
      * @return the class of the microinstruction
@@ -87,12 +99,12 @@ public class Decode extends Microinstruction
     public void execute()
     {
         List<MachineInstruction> instructions = machine.getInstructions();
-        int width = ir.get().getWidth();
-        long value = ir.get().getValue();
+        int width = ir.getWidth();
+        long value = ir.getValue();
         for (int i = 1; i <= width; i++) {
             //??????
             value = (value << (64 - width)) >>> (64 - width);
-            
+
             long opcode = value >>> (width - i);
             for (MachineInstruction instr : instructions) {
                 if (opcode == instr.getOpcode() &&
@@ -105,7 +117,7 @@ public class Decode extends Microinstruction
         }
         //if we get this far, there was no machine instruction found
         throw new ExecutionException("No opcode matched the bits in " +
-                "the register: " + ir.get() + ".");
+                "the register: " + ir + ".");
     }
 
     /**
@@ -149,6 +161,6 @@ public class Decode extends Microinstruction
      * @return boolean value true if this micro used the module
      */
     public boolean uses(Module m){
-        return (m == ir.get());
+        return (m == ir);
     }
 }

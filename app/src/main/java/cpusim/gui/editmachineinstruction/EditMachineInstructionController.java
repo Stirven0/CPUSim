@@ -463,7 +463,7 @@ public class EditMachineInstructionController {
             ObservableList<Microinstruction> newMicros = FXCollections
                     .observableArrayList(
                             new ArrayList<>());
-            ObservableList<Microinstruction> oldMicros = instr.getMicros();
+            List<Microinstruction> oldMicros = instr.getMicros();
             for (Microinstruction micro : oldMicros) {
                 newMicros.add(micro);
             }

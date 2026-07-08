@@ -26,15 +26,18 @@ import cpusim.model.module.Register;
  * The RAM cell whose address is in the register is highlighted when in Debug mode.
  */
 public class RegisterRAMPair implements Cloneable {
-	
-	private SimpleObjectProperty<Register> register;
-	private SimpleObjectProperty<RAM> ram;
-	
+
+	private Register register;
+	private SimpleObjectProperty<Register> registerProperty;
+	private RAM ram;
+	private SimpleObjectProperty<RAM> ramProperty;
+
 	/**
      * if true, always highlight with the current value, not just at the start of a cycle
      *         otherwise, update highlighting only at the start of a cycle
      */
-	public SimpleBooleanProperty dynamic;
+	public boolean dynamic;
+    private SimpleBooleanProperty dynamicProperty;
     /**
      * the value in the register at the start of the current cycle.  It is preserved
      * here as the cycle is executed.
@@ -43,23 +46,26 @@ public class RegisterRAMPair implements Cloneable {
 
     //constructor
     public RegisterRAMPair(Register theRegister, RAM theRAM, boolean dyn) {
-        register = new SimpleObjectProperty<>(theRegister);
-        ram = new SimpleObjectProperty<>(theRAM);
-        dynamic = new SimpleBooleanProperty(dyn);
+        register = theRegister;
+        registerProperty = null;
+        ram = theRAM;
+        ramProperty = null;
+        dynamic = dyn;
+        dynamicProperty = null;
         addressAtStart = 0;
     }
 
     //getters and setters
     public Register getRegister() {
-        return register.get();
+        return register;
     }
-    
+
     public RAM getRam() {
-        return ram.get();
+        return ram;
     }
 
     public boolean isDynamic() {
-        return dynamic.get();
+        return dynamic;
     }
 
     public int getAddressAtStart() {
@@ -67,15 +73,21 @@ public class RegisterRAMPair implements Cloneable {
     }
 
     public void setRegister(Register r) {
-        register.set(r);
+        register = r;
+        if (registerProperty != null)
+            registerProperty.set(r);
     }
 
     public void setRam(RAM r) {
-        ram.set(r);
+        ram = r;
+        if (ramProperty != null)
+            ramProperty.set(r);
     }
 
     public void setDynamic(boolean d) {
-        dynamic.set(d);
+        dynamic = d;
+        if (dynamicProperty != null)
+            dynamicProperty.set(d);
     }
 
     public void setAddressAtStart(int a) {
@@ -84,34 +96,45 @@ public class RegisterRAMPair implements Cloneable {
 
     ////////////////Getters ////////////////
     public SimpleObjectProperty<Register> registerProperty() {
-    	return register;
+        if (registerProperty == null) {
+            registerProperty = new SimpleObjectProperty<>(this, "register", register);
+            registerProperty.addListener((obs, old, nue) -> register = nue);
+        }
+    	return registerProperty;
     }
 
     public SimpleObjectProperty<RAM> ramProperty() {
-    	return ram;
+        if (ramProperty == null) {
+            ramProperty = new SimpleObjectProperty<>(this, "ram", ram);
+            ramProperty.addListener((obs, old, nue) -> ram = nue);
+        }
+    	return ramProperty;
     }
 
     public SimpleBooleanProperty dynamicProperty() {
-    	return dynamic;
+        if (dynamicProperty == null) {
+            dynamicProperty = new SimpleBooleanProperty(this, "dynamic", dynamic);
+            dynamicProperty.addListener((obs, old, nue) -> dynamic = nue);
+        }
+    	return dynamicProperty;
     }
 
     /**
      * Gives a clone of the current
-     * RegisterRAM pair. Must be casted from 
+     * RegisterRAM pair. Must be casted from
      * an Object to RegisterRAMPair.
-     * 
+     *
      * @return a clone of the current
      * RegisterRAM pair
      */
     public RegisterRAMPair clone() {
-        return new RegisterRAMPair(register.get(), ram.get(), dynamic.get());
+        return new RegisterRAMPair(register, ram, dynamic);
     }
 
     public String getXMLDescription() {
-        return "<RegisterRAMPair register=\"" + register.get().getID() +
-                "\" ram=\"" + ram.get().getID() + "\" dynamic=\"" +
-                (dynamic.get() ? "true" : "false") + "\" />";
+        return "<RegisterRAMPair register=\"" + register.getID() +
+                "\" ram=\"" + ram.getID() + "\" dynamic=\"" +
+                (dynamic ? "true" : "false") + "\" />";
     }
 
 }
-

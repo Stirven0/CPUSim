@@ -20,12 +20,18 @@ import javafx.beans.property.SimpleStringProperty;
  */
 
 public class Test extends Microinstruction {
-    private SimpleObjectProperty<Register> register;
-    private SimpleIntegerProperty start;
-    private SimpleIntegerProperty numBits;
-    private SimpleStringProperty comparison;
-    private SimpleLongProperty value;
-    private SimpleIntegerProperty omission;
+    private Register register;
+    private SimpleObjectProperty<Register> registerProperty;
+    private int start;
+    private SimpleIntegerProperty startProperty;
+    private int numBits;
+    private SimpleIntegerProperty numBitsProperty;
+    private String comparison;
+    private SimpleStringProperty comparisonProperty;
+    private long value;
+    private SimpleLongProperty valueProperty;
+    private int omission;
+    private SimpleIntegerProperty omissionProperty;
 
     /**
      * Constructor
@@ -48,12 +54,18 @@ public class Test extends Microinstruction {
                Long value,
                Integer omission){
         super(name, machine);
-        this.register = new SimpleObjectProperty<>(register);
-        this.start = new SimpleIntegerProperty(start);
-        this.numBits = new SimpleIntegerProperty(numBits);
-        this.comparison = new SimpleStringProperty(comparison);
-        this.value = new SimpleLongProperty(value);
-        this.omission = new SimpleIntegerProperty(omission);
+        this.register = register;
+        this.registerProperty = null;
+        this.start = start;
+        this.startProperty = null;
+        this.numBits = numBits;
+        this.numBitsProperty = null;
+        this.comparison = comparison;
+        this.comparisonProperty = null;
+        this.value = value;
+        this.valueProperty = null;
+        this.omission = omission;
+        this.omissionProperty = null;
     }
 
     /**
@@ -61,7 +73,7 @@ public class Test extends Microinstruction {
      * @return the name of the set microinstruction.
      */
     public Register getRegister(){
-        return register.get();
+        return register;
     }
 
     /**
@@ -69,7 +81,9 @@ public class Test extends Microinstruction {
      * @param newRegister the new selected register for the set microinstruction.
      */
     public void setRegister(Register newRegister){
-        register.set(newRegister);
+        register = newRegister;
+        if (registerProperty != null)
+            registerProperty.set(newRegister);
     }
 
     /**
@@ -77,7 +91,7 @@ public class Test extends Microinstruction {
      * @return the integer value of the index.
      */
     public Integer getStart(){
-        return start.get();
+        return start;
     }
 
     /**
@@ -85,7 +99,9 @@ public class Test extends Microinstruction {
      * @param newStart the new index of the start bit for the set microinstruction.
      */
     public void setStart(Integer newStart){
-        start.set(newStart);
+        start = newStart;
+        if (startProperty != null)
+            startProperty.set(newStart);
     }
 
     /**
@@ -93,7 +109,7 @@ public class Test extends Microinstruction {
      * @return the integer value of the number of bits.
      */
     public Integer getNumBits(){
-        return numBits.get();
+        return numBits;
     }
 
     /**
@@ -101,7 +117,9 @@ public class Test extends Microinstruction {
      * @param newNumbits the new value of the number of bits.
      */
     public void setNumBits(Integer newNumbits){
-        numBits.set(newNumbits);
+        numBits = newNumbits;
+        if (numBitsProperty != null)
+            numBitsProperty.set(newNumbits);
     }
 
     /**
@@ -109,7 +127,7 @@ public class Test extends Microinstruction {
      * @return the type of comparison of the test instruction as string.
      */
     public String getComparison(){
-        return comparison.get();
+        return comparison;
     }
 
     /**
@@ -117,7 +135,9 @@ public class Test extends Microinstruction {
      * @param newComparison the new type of the comparison.
      */
     public void setComparison(String newComparison){
-        comparison.set(newComparison);
+        comparison = newComparison;
+        if (comparisonProperty != null)
+            comparisonProperty.set(newComparison);
     }
 
     /**
@@ -125,7 +145,7 @@ public class Test extends Microinstruction {
      * @return the integer value of the field.
      */
     public Long getValue(){
-        return value.get();
+        return value;
     }
 
     /**
@@ -133,7 +153,9 @@ public class Test extends Microinstruction {
      * @param newValue the new value for the field.
      */
     public void setValue(Long newValue){
-        value.set(newValue);
+        value = newValue;
+        if (valueProperty != null)
+            valueProperty.set(newValue);
     }
 
     /**
@@ -141,7 +163,7 @@ public class Test extends Microinstruction {
      * @return the integer value of omission.
      */
     public Integer getOmission(){
-        return omission.get();
+        return omission;
     }
 
     /**
@@ -149,7 +171,57 @@ public class Test extends Microinstruction {
      * @param newOmission the new number of bits to jump.
      */
     public void setOmission(Integer newOmission){
-        omission.set(newOmission);
+        omission = newOmission;
+        if (omissionProperty != null)
+            omissionProperty.set(newOmission);
+    }
+
+    public SimpleObjectProperty<Register> registerProperty() {
+        if (registerProperty == null) {
+            registerProperty = new SimpleObjectProperty<>(this, "register", register);
+            registerProperty.addListener((obs, old, nue) -> register = nue);
+        }
+        return registerProperty;
+    }
+
+    public SimpleIntegerProperty startProperty() {
+        if (startProperty == null) {
+            startProperty = new SimpleIntegerProperty(this, "start", start);
+            startProperty.addListener((obs, old, nue) -> start = ((Number) nue).intValue());
+        }
+        return startProperty;
+    }
+
+    public SimpleIntegerProperty numBitsProperty() {
+        if (numBitsProperty == null) {
+            numBitsProperty = new SimpleIntegerProperty(this, "numBits", numBits);
+            numBitsProperty.addListener((obs, old, nue) -> numBits = ((Number) nue).intValue());
+        }
+        return numBitsProperty;
+    }
+
+    public SimpleStringProperty comparisonProperty() {
+        if (comparisonProperty == null) {
+            comparisonProperty = new SimpleStringProperty(this, "comparison", comparison);
+            comparisonProperty.addListener((obs, old, nue) -> comparison = nue);
+        }
+        return comparisonProperty;
+    }
+
+    public SimpleLongProperty valueProperty() {
+        if (valueProperty == null) {
+            valueProperty = new SimpleLongProperty(this, "value", value);
+            valueProperty.addListener((obs, old, nue) -> value = ((Number) nue).longValue());
+        }
+        return valueProperty;
+    }
+
+    public SimpleIntegerProperty omissionProperty() {
+        if (omissionProperty == null) {
+            omissionProperty = new SimpleIntegerProperty(this, "omission", omission);
+            omissionProperty.addListener((obs, old, nue) -> omission = ((Number) nue).intValue());
+        }
+        return omissionProperty;
     }
 
     /**
@@ -160,7 +232,7 @@ public class Test extends Microinstruction {
         return new Test(getName(),machine,getRegister(),getStart(),getNumBits(),
                 getComparison(),getValue(),getOmission());
     }
-    
+
     /**
      * returns the class of the microinstruction
      * @return the class of the microinstruction
@@ -175,19 +247,19 @@ public class Test extends Microinstruction {
      */
     public void execute()
     {
-        String comparison = this.comparison.get();
-        long registerValue = register.get().getValue();
-        int width = register.get().getWidth();
+        String comparison = this.comparison;
+        long registerValue = register.getValue();
+        int width = register.getWidth();
         int leftShift;
-        int rightShift = 64 - numBits.get();
-        
+        int rightShift = 64 - numBits;
+
         //set leftShift differently depending on whether we are indexing from the
         //right or the left
         if (!machine.getIndexFromRight()){
-            leftShift = 64 - width + start.get();
+            leftShift = 64 - width + start;
         }
         else{
-            leftShift = 64 - start.get() - numBits.get();
+            leftShift = 64 - start - numBits;
         }
         //compare both the signed and unsigned values of the segment
         //of the register?  Does that make sense for GT, LT, GE, LE?
@@ -195,33 +267,33 @@ public class Test extends Microinstruction {
         long signedSegment =
                 (registerValue << leftShift) >> (rightShift);
         long unsignedSegment = signedSegment;
-        if (numBits.get() < 64 && signedSegment < 0)
-            unsignedSegment = signedSegment + (1L << numBits.get());
+        if (numBits < 64 && signedSegment < 0)
+            unsignedSegment = signedSegment + (1L << numBits);
         if (comparison.equals("EQ")) {
-            if (signedSegment == value.get() || unsignedSegment == value.get())
-                machine.getControlUnit().incrementMicroIndex(omission.get());
+            if (signedSegment == value || unsignedSegment == value)
+                machine.getControlUnit().incrementMicroIndex(omission);
         }
         else if (comparison.equals("NE")) {
-            if (signedSegment != value.get() && unsignedSegment != value.get())
-                machine.getControlUnit().incrementMicroIndex(omission.get());
+            if (signedSegment != value && unsignedSegment != value)
+                machine.getControlUnit().incrementMicroIndex(omission);
         }
         else if (comparison.equals("LT")) {
-            if (signedSegment < value.get())
-                machine.getControlUnit().incrementMicroIndex(omission.get());
+            if (signedSegment < value)
+                machine.getControlUnit().incrementMicroIndex(omission);
         }
         else if (comparison.equals("GT")) {
-            if (signedSegment > value.get())
-                machine.getControlUnit().incrementMicroIndex(omission.get());
+            if (signedSegment > value)
+                machine.getControlUnit().incrementMicroIndex(omission);
         }
         else if (comparison.equals("LE")) {
-            if (signedSegment <= value.get())
-                machine.getControlUnit().incrementMicroIndex(omission.get());
+            if (signedSegment <= value)
+                machine.getControlUnit().incrementMicroIndex(omission);
         }
         else {
             assert comparison.equals("GE") : "Illegal comparison in " +
                     "Test microinstruction " + getName();
-            if (signedSegment >= value.get())
-                machine.getControlUnit().incrementMicroIndex(omission.get());
+            if (signedSegment >= value)
+                machine.getControlUnit().incrementMicroIndex(omission);
         }
     }
 
@@ -276,7 +348,7 @@ public class Test extends Microinstruction {
      * @return boolean value true if this micro used the module
      */
     public boolean uses(Module m){
-        return (m == register.get());
+        return (m == register);
     }
 
 }

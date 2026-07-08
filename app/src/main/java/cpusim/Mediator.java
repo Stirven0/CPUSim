@@ -222,7 +222,7 @@ public class Mediator
         }
         List<?> arrays = machine.get().getModule("registerArrays");
         for (Object array : arrays) {
-            ObservableList<Register> registers = ((RegisterArray) array).registers();
+            List<Register> registers = ((RegisterArray) array).registers();
             for (Register register : registers) {
                 register.valueProperty().removeListener(listener);
                 register.valueProperty().addListener(listener);

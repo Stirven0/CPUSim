@@ -19,10 +19,14 @@ import javafx.beans.property.SimpleObjectProperty;
  */
 public class CpusimSet extends Microinstruction{
 
-    private SimpleObjectProperty<Register> register;
-    private SimpleIntegerProperty start;
-    private SimpleIntegerProperty numBits;
-    private SimpleLongProperty value;
+    private Register register;
+    private SimpleObjectProperty<Register> registerProperty;
+    private int start;
+    private SimpleIntegerProperty startProperty;
+    private int numBits;
+    private SimpleIntegerProperty numBitsProperty;
+    private long value;
+    private SimpleLongProperty valueProperty;
 
     /**
      * Constructor
@@ -41,10 +45,14 @@ public class CpusimSet extends Microinstruction{
                      Integer numBits,
                      Long value){
         super(name, machine);
-        this.register = new SimpleObjectProperty<>(register);
-        this.start = new SimpleIntegerProperty(start);
-        this.numBits = new SimpleIntegerProperty(numBits);
-        this.value = new SimpleLongProperty(value);
+        this.register = register;
+        this.registerProperty = null;
+        this.start = start;
+        this.startProperty = null;
+        this.numBits = numBits;
+        this.numBitsProperty = null;
+        this.value = value;
+        this.valueProperty = null;
     }
 
 
@@ -52,7 +60,7 @@ public class CpusimSet extends Microinstruction{
      * @return the Register in the set microinstruction.
      */
     public Register getRegister(){
-        return register.get();
+        return register;
     }
 
     /**
@@ -60,7 +68,9 @@ public class CpusimSet extends Microinstruction{
      * @param newRegister the new selected Register for the set microinstruction.
      */
     public void setRegister(Register newRegister){
-        register.set(newRegister);
+        register = newRegister;
+        if (registerProperty != null)
+            registerProperty.set(newRegister);
     }
 
     /**
@@ -68,7 +78,7 @@ public class CpusimSet extends Microinstruction{
      * @return the integer value of the index.
      */
     public Integer getStart(){
-        return start.get();
+        return start;
     }
 
     /**
@@ -76,7 +86,9 @@ public class CpusimSet extends Microinstruction{
      * @param newStart the new index of the start bit for the set microinstruction.
      */
     public void setStart(Integer newStart){
-        start.set(newStart);
+        start = newStart;
+        if (startProperty != null)
+            startProperty.set(newStart);
     }
 
     /**
@@ -84,7 +96,7 @@ public class CpusimSet extends Microinstruction{
      * @return the integer value of the number of bits.
      */
     public Integer getNumBits(){
-        return numBits.get();
+        return numBits;
     }
 
     /**
@@ -92,7 +104,9 @@ public class CpusimSet extends Microinstruction{
      * @param newNumbits the new value of the number of bits.
      */
     public void setNumBits(Integer newNumbits){
-        numBits.set(newNumbits);
+        numBits = newNumbits;
+        if (numBitsProperty != null)
+            numBitsProperty.set(newNumbits);
     }
 
     /**
@@ -100,7 +114,7 @@ public class CpusimSet extends Microinstruction{
      * @return the integer value of the field.
      */
     public Long getValue(){
-        return value.get();
+        return value;
     }
 
     /**
@@ -108,9 +122,43 @@ public class CpusimSet extends Microinstruction{
      * @param newValue the new value for the field.
      */
     public void setValue(Long newValue){
-        value.set(newValue);
+        value = newValue;
+        if (valueProperty != null)
+            valueProperty.set(newValue);
     }
-    
+
+    public SimpleObjectProperty<Register> registerProperty() {
+        if (registerProperty == null) {
+            registerProperty = new SimpleObjectProperty<>(this, "register", register);
+            registerProperty.addListener((obs, old, nue) -> register = nue);
+        }
+        return registerProperty;
+    }
+
+    public SimpleIntegerProperty startProperty() {
+        if (startProperty == null) {
+            startProperty = new SimpleIntegerProperty(this, "start", start);
+            startProperty.addListener((obs, old, nue) -> start = ((Number) nue).intValue());
+        }
+        return startProperty;
+    }
+
+    public SimpleIntegerProperty numBitsProperty() {
+        if (numBitsProperty == null) {
+            numBitsProperty = new SimpleIntegerProperty(this, "numBits", numBits);
+            numBitsProperty.addListener((obs, old, nue) -> numBits = ((Number) nue).intValue());
+        }
+        return numBitsProperty;
+    }
+
+    public SimpleLongProperty valueProperty() {
+        if (valueProperty == null) {
+            valueProperty = new SimpleLongProperty(this, "value", value);
+            valueProperty.addListener((obs, old, nue) -> value = ((Number) nue).longValue());
+        }
+        return valueProperty;
+    }
+
     /**
      * returns the class of the microinstruction
      * @return the class of the microinstruction
@@ -134,44 +182,44 @@ public class CpusimSet extends Microinstruction{
     public void execute()
     {
         //shift all the bits in the register to the leftmost bits possible
-        int fullShift = 64 - register.get().getWidth();
-        long registerValue = register.get().getValue() << (fullShift);
-        
+        int fullShift = 64 - register.getWidth();
+        long registerValue = register.getValue() << (fullShift);
+
         //set certain shift values depending on whether we are indexing from the
         //right or the left
         int rightOffsetShift;
         int leftOffsetShift;
         int valueRightShift;
         if (!machine.getIndexFromRight()){
-            rightOffsetShift = 64 - start.get(); 
-            leftOffsetShift = start.get() + numBits.get();
-            valueRightShift = start.get();
+            rightOffsetShift = 64 - start;
+            leftOffsetShift = start + numBits;
+            valueRightShift = start;
         }
         else{
-            rightOffsetShift = fullShift + numBits.get() + start.get();
-            leftOffsetShift = register.get().getWidth() - start.get();
-            valueRightShift = register.get().getWidth() - start.get() - numBits.get();
+            rightOffsetShift = fullShift + numBits + start;
+            leftOffsetShift = register.getWidth() - start;
+            valueRightShift = register.getWidth() - start - numBits;
         }
-        
+
         //NOTE: java doesn't allow shifts of greater than 63, so we manually set
         //the values of left and right part if the shift is 64
-        
+
         //clear the right bits of the register
         long leftPart = 0;
         if (rightOffsetShift != 64)
             leftPart = (registerValue >>> rightOffsetShift) << rightOffsetShift;
-        
+
         //put the value bits in the correct place
-        long middlePart = (value.get() << (64 - numBits.get())) >>> valueRightShift;
-        
+        long middlePart = (value << (64 - numBits)) >>> valueRightShift;
+
         //clear the left bits of the register
         long rightPart = 0;
         if(leftOffsetShift != 64)
             rightPart = (registerValue << leftOffsetShift) >>> leftOffsetShift;
-            
+
         //fromRootController the resulting value and puit it in the register
         long result = (leftPart | middlePart | rightPart) >> (fullShift);
-        register.get().setValue(result);    
+        register.setValue(result);
     }
 
     /**
@@ -219,7 +267,7 @@ public class CpusimSet extends Microinstruction{
      * @return boolean value true if this micro used the module
      */
     public boolean uses(Module m){
-        return (m == register.get());
+        return (m == register);
     }
 
 }

@@ -1934,7 +1934,7 @@ public class Validate {
 
     public static void fieldValuesAreValid(
         Field field,
-        ObservableList<FieldValue> allFieldValues
+        List<FieldValue> allFieldValues
     ) {
         int numBits = field.getNumBits();
         for (FieldValue fieldValue : allFieldValues) {

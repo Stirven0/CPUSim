@@ -30,10 +30,13 @@ import javafx.beans.property.SimpleObjectProperty;
 public class ConditionBit extends Module
 {
 
-    private SimpleObjectProperty<Register> register;  //the register containing the bit
-    private SimpleIntegerProperty bit;    //the index of the bit in the register, bit = 0
+    private Register registerField;  //the register containing the bit
+    private SimpleObjectProperty<Register> registerProperty;
+    private int bitField;    //the index of the bit in the register, bit = 0
+    private SimpleIntegerProperty bitProperty;
     //means the left-most or rightmost bit depending on the indexFromRight field in the machine.
-    private SimpleBooleanProperty halt;  //should machine halt when this bit is set to 1?
+    private boolean haltField;  //should machine halt when this bit is set to 1?
+    private SimpleBooleanProperty haltProperty;
 
     /**
      * Constructor
@@ -50,9 +53,12 @@ public class ConditionBit extends Module
     public ConditionBit(String name, Machine machine, Register register, int bit, boolean halt)
     {
         super(name, machine);
-        this.register = new SimpleObjectProperty<>(register);
-        this.bit = new SimpleIntegerProperty(bit);
-        this.halt = new SimpleBooleanProperty(halt);
+        registerField = register;
+        registerProperty = null;
+        bitField = bit;
+        bitProperty = null;
+        haltField = halt;
+        haltProperty = null;
     }
 
     /**
@@ -61,7 +67,7 @@ public class ConditionBit extends Module
      */
     public Register getRegister()
     {
-        return register.get();
+        return registerField;
     }
 
     /**
@@ -70,7 +76,9 @@ public class ConditionBit extends Module
      */
     public void setRegister(Register r)
     {
-        register.set(r);
+        registerField = r;
+        if (registerProperty != null)
+            registerProperty.set(r);
     }
 
     /**
@@ -79,7 +87,7 @@ public class ConditionBit extends Module
      */
     public int getBit()
     {
-        return bit.get();
+        return bitField;
     }
 
     /**
@@ -88,7 +96,9 @@ public class ConditionBit extends Module
      */
     public void setBit(int newBit)
     {
-        bit.set(newBit);
+        bitField = newBit;
+        if (bitProperty != null)
+            bitProperty.set(newBit);
     }
 
     /**
@@ -97,7 +107,7 @@ public class ConditionBit extends Module
      */
     public boolean getHalt()
     {
-        return halt.get();
+        return haltField;
     }
 
     /**
@@ -106,7 +116,9 @@ public class ConditionBit extends Module
      */
     public void setHalt(boolean newHalt)
     {
-        halt.set(newHalt);
+        haltField = newHalt;
+        if (haltProperty != null)
+            haltProperty.set(newHalt);
     }
 
     /**
@@ -114,7 +126,33 @@ public class ConditionBit extends Module
      * @return the simple property object of halt
      */
     public SimpleBooleanProperty haltProperty(){
-        return halt;
+        if (haltProperty == null) {
+            haltProperty = new SimpleBooleanProperty(this, "halt", haltField);
+            haltProperty.addListener((obs, old, nue) -> haltField = nue);
+        }
+        return haltProperty;
+    }
+
+    /**
+     * return the property for register
+     */
+    public SimpleObjectProperty<Register> registerProperty() {
+        if (registerProperty == null) {
+            registerProperty = new SimpleObjectProperty<>(this, "register", registerField);
+            registerProperty.addListener((obs, old, nue) -> registerField = nue);
+        }
+        return registerProperty;
+    }
+
+    /**
+     * return the property for bit
+     */
+    public SimpleIntegerProperty bitProperty() {
+        if (bitProperty == null) {
+            bitProperty = new SimpleIntegerProperty(this, "bit", bitField);
+            bitProperty.addListener((obs, old, nue) -> bitField = ((Number) nue).intValue());
+        }
+        return bitProperty;
     }
 
     /**
@@ -123,7 +161,7 @@ public class ConditionBit extends Module
      */
     public Object clone()
     {
-        return new ConditionBit(getName(), machine, register.get(), bit.get(), halt.get());
+        return new ConditionBit(getName(), machine, registerField, bitField, haltField);
     }
 
     /**
@@ -151,20 +189,20 @@ public class ConditionBit extends Module
                 " to ConditionBit.set().";
         int leftShift;
         if (machine.getIndexFromRight()) {
-            leftShift = bit.get();
+            leftShift = bitField;
         }
         else {
-            leftShift = register.get().getWidth() - bit.get() - 1;
+            leftShift = registerField.getWidth() - bitField - 1;
         }
         long mask = 1L << (leftShift);
-        long value = register.get().getValue();
+        long value = registerField.getValue();
         if (bitValue == 1)
             value = value | mask;
         else
             value = value & ~mask;
         //value may be too big for register, so convert it to a negative by shifting
-        value = (value << (64 - register.get().getWidth())) >> (64 - register.get().getWidth());
-        register.get().setValue(value);
+        value = (value << (64 - registerField.getWidth())) >> (64 - registerField.getWidth());
+        registerField.setValue(value);
     }
 
     /**
@@ -173,14 +211,14 @@ public class ConditionBit extends Module
      */
     public boolean isSet()
     {
-        long registerValue = register.get().getValue();
+        long registerValue = registerField.getValue();
         
         int leftShift;
         if (machine.getIndexFromRight()) {
-            leftShift = 64 - bit.get() - 1;
+            leftShift = 64 - bitField - 1;
         }
         else {
-            leftShift = 64 - register.get().getWidth() + bit.get();
+            leftShift = 64 - registerField.getWidth() + bitField;
         }
 
         registerValue = registerValue << leftShift;
