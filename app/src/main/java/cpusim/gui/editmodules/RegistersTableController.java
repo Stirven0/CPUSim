@@ -49,6 +49,7 @@ import java.io.IOException;
 import java.net.URL;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.List;
 import java.util.ResourceBundle;
 import java.util.Set;
 
@@ -65,7 +66,7 @@ public class RegistersTableController
     @FXML TableColumn<Register,Long> initialValue;
     @FXML TableColumn<Register,Boolean> readOnly;
 
-    private ObservableList currentModules;
+    private List currentModules;
     private Register prototype;
     private ConditionBitTableController bitController;
 
@@ -262,7 +263,7 @@ public class RegistersTableController
      * getter for the current hardware module
      * @return the current hardware module
      */
-    public ObservableList getCurrentModules()
+    public List getCurrentModules()
     {
         return currentModules;
     }
@@ -292,7 +293,7 @@ public class RegistersTableController
      *
      * @param newClones Object array containing new set of clones
      */
-    public void setClones(ObservableList newClones)
+    public void setClones(List newClones)
     {
         Register[] branches = new Register[newClones.size()];
         for (int i = 0; i < newClones.size(); i++) {

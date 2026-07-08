@@ -23,8 +23,6 @@ package cpusim.assembler;
 import cpusim.model.Field;
 import cpusim.model.FieldValue;
 import cpusim.model.Machine;
-import javafx.collections.ObservableList;
-
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -219,7 +217,7 @@ public class Normalizer
                                        HashMap<Token, Token> equs) {
         //first add in the global EQU's if there is not already a local EQU
         //of the same name
-        ObservableList<EQU> globalEqus = machine.getEQUs();
+        List<EQU> globalEqus = machine.getEQUs();
         for (EQU globalEqu : globalEqus) {
             String key = globalEqu.getName();
             long value = globalEqu.getValue();

@@ -30,6 +30,7 @@ import javafx.util.Callback;
 
 import java.io.IOException;
 import java.net.URL;
+import java.util.List;
 import java.util.ResourceBundle;
 
 /**
@@ -43,7 +44,7 @@ public class BranchTableController
     TableColumn<Branch,String> name;
     @FXML TableColumn<Branch,Integer> amount;
 
-    private ObservableList currentMicros;
+    private List currentMicros;
     private Branch prototype;
 
     /**
@@ -161,7 +162,7 @@ public class BranchTableController
      * getter for the current Branch Microinstructions.
      * @return a list of current microinstructions.
      */
-    public ObservableList getCurrentMicros()
+    public List getCurrentMicros()
     {
         return currentMicros;
     }

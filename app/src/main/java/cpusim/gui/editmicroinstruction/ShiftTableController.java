@@ -40,6 +40,7 @@ import javafx.util.Callback;
 
 import java.io.IOException;
 import java.net.URL;
+import java.util.List;
 import java.util.ResourceBundle;
 
 /**
@@ -55,7 +56,7 @@ public class ShiftTableController
     @FXML TableColumn<Shift,String> direction;
     @FXML TableColumn<Shift,Integer> distance;
 
-    private ObservableList currentMicros;
+    private List currentMicros;
     private Shift prototype;
 
     /**
@@ -155,7 +156,7 @@ public class ShiftTableController
                     public TableCell<Shift, Register> call(
                             TableColumn<Shift, Register> setStringTableColumn) {
                         return new ComboBoxTableCell<Shift,Register>(
-                                machine.getAllRegisters());
+                                FXCollections.observableArrayList(machine.getAllRegisters()));
                     }
                 };
 
@@ -263,7 +264,7 @@ public class ShiftTableController
      * getter for the current Shift Microinstructions.
      * @return a list of current microinstructions.
      */
-    public ObservableList getCurrentMicros()
+    public List getCurrentMicros()
     {
         return currentMicros;
     }

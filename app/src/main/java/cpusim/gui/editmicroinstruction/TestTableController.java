@@ -42,6 +42,7 @@ import javafx.util.Callback;
 
 import java.io.IOException;
 import java.net.URL;
+import java.util.List;
 import java.util.ResourceBundle;
 
 /**
@@ -58,7 +59,7 @@ public class TestTableController
     @FXML TableColumn<Test,Long> value;
     @FXML TableColumn<Test,Integer> omission;
 
-    private ObservableList currentMicros;
+    private List currentMicros;
     private Test prototype;
 
     /**
@@ -140,7 +141,7 @@ public class TestTableController
                     public TableCell<Test,Register> call(
                             TableColumn<Test, Register> setStringTableColumn) {
                         return new ComboBoxTableCell<Test,Register>(
-                                machine.getAllRegisters());
+                                FXCollections.observableArrayList(machine.getAllRegisters()));
                     }
                 };
 
@@ -278,7 +279,7 @@ public class TestTableController
      * getter for the current Test Microinstructions.
      * @return a list of current microinstructions.
      */
-    public ObservableList getCurrentMicros()
+    public List getCurrentMicros()
     {
         return currentMicros;
     }

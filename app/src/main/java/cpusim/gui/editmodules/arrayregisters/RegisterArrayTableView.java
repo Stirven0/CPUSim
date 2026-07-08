@@ -51,13 +51,13 @@ public class RegisterArrayTableView extends TableView implements Initializable {
     Node parentFrame; //for the parent of error messages
     String arrayName;
 
-    private ObservableList currentRegisters;
+    private List currentRegisters;
 
     /**
      * Constructor
      * @param registers holds the register arrays and information needed
      */
-    public RegisterArrayTableView(String arrayName, ObservableList registers){
+    public RegisterArrayTableView(String arrayName, List registers){
         this.arrayName = arrayName;
         this.currentRegisters = registers;
         assocList = new HashMap();
@@ -223,7 +223,7 @@ public class RegisterArrayTableView extends TableView implements Initializable {
      * getter for the current hardware module
      * @return the current hardware module
      */
-    public ObservableList getCurrentModules()
+    public List getCurrentModules()
     {
         return currentRegisters;
     }
@@ -253,7 +253,7 @@ public class RegisterArrayTableView extends TableView implements Initializable {
      *
      * @param newClones Object array containing new set of clones
      */
-    public void setClones(ObservableList newClones)
+    public void setClones(List newClones)
     {
         Register[] branches = new Register[newClones.size()];
         for (int i = 0; i < newClones.size(); i++) {
@@ -268,7 +268,7 @@ public class RegisterArrayTableView extends TableView implements Initializable {
      * @return boolean denoting whether array has objects with
      * valid properties or not
      */
-    public void checkValidity(ObservableList modules)
+    public void checkValidity(List modules)
     {
         // convert the array to an array of Registers
         Register[] registers = new Register[modules.size()];
@@ -344,7 +344,7 @@ public class RegisterArrayTableView extends TableView implements Initializable {
      */
     public Object[] createClones()
     {
-        ObservableList<? extends Module> currentModules = getCurrentModules();
+        List<? extends Module> currentModules = getCurrentModules();
         Module[] clones = (Module[])
                 Array.newInstance(this.getModuleClass(), currentModules.size());
         for (int i = 0; i < currentModules.size(); i++) {

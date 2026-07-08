@@ -21,6 +21,7 @@ import cpusim.model.microinstruction.Decode;
 import cpusim.model.module.Register;
 import cpusim.util.Validate;
 import cpusim.util.ValidationException;
+import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.EventHandler;
 import javafx.fxml.FXML;
@@ -35,6 +36,7 @@ import javafx.util.Callback;
 
 import java.io.IOException;
 import java.net.URL;
+import java.util.List;
 import java.util.ResourceBundle;
 
 /**
@@ -46,7 +48,7 @@ public class DecodeTableController
     @FXML TableColumn<Decode,String> name;
     @FXML TableColumn<Decode,Register> ir;
 
-    private ObservableList currentMicros;
+    private List currentMicros;
     private Decode prototype;
 
     /**
@@ -107,7 +109,7 @@ public class DecodeTableController
                     public TableCell<Decode, Register> call(
                             TableColumn<Decode, Register> setStringTableColumn) {
                         return new ComboBoxTableCell<Decode,Register>(
-                                machine.getAllRegisters());
+                                FXCollections.observableArrayList(machine.getAllRegisters()));
                     }
                 };
 
@@ -167,7 +169,7 @@ public class DecodeTableController
      * getter for the current Decode Microinstructions.
      * @return a list of current microinstructions.
      */
-    public ObservableList getCurrentMicros()
+    public List getCurrentMicros()
     {
         return currentMicros;
     }

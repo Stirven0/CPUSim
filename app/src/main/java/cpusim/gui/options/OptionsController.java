@@ -60,6 +60,7 @@ import javafx.util.Callback;
 
 import java.io.File;
 import java.net.URL;
+import java.util.List;
 import java.util.Optional;
 import java.util.ResourceBundle;
 
@@ -146,8 +147,8 @@ public class OptionsController implements Initializable {
     private RegisterRAMPair highlightingSelectedSet;
     private IOOptionsData IOOptionsSelectedSet;
     private Mediator mediator;
-    private ObservableList<Register> registers;
-    private ObservableList<RAM> RAMs;
+    private List<Register> registers;
+    private List<RAM> RAMs;
     private boolean changeIndexingDirection;  // true if changing to the opposite indexing direction
 
     /**
@@ -335,7 +336,7 @@ public class OptionsController implements Initializable {
 
     private boolean saveIOOptionsTab() {
         if (!IOOptionsTab.isDisabled()) {
-            ObservableList<Microinstruction> ios = mediator.getMachine().getMicros("io");
+            List<Microinstruction> ios = mediator.getMachine().getMicros("io");
             ObservableList<IOOptionsData> data = IOOptionsTable.getItems();
             for (IOOptionsData d : data) {
                 IO micro = (IO) ios.get(ios.indexOf(d.getIo()));
@@ -543,12 +544,12 @@ public class OptionsController implements Initializable {
                     @Override
                     public TableCell<RegisterRAMPair, Register> call(
                             TableColumn<RegisterRAMPair, Register> setStringTableColumn) {
-                        return new ComboBoxTableCell<>(registers);
+                        return new ComboBoxTableCell<>(FXCollections.observableArrayList(registers));
                     }
                 };
 
         Callback<TableColumn<RegisterRAMPair, RAM>, TableCell<RegisterRAMPair, RAM>>
-                cellComboRAMFactory = setStringTableColumn -> new ComboBoxTableCell<>(RAMs);
+                cellComboRAMFactory = setStringTableColumn -> new ComboBoxTableCell<>(FXCollections.observableArrayList(RAMs));
 
         Callback<TableColumn<RegisterRAMPair, Boolean>, TableCell<RegisterRAMPair, Boolean>>
                 cellCheckBoxFactory = setStringTableColumn -> {
@@ -592,7 +593,7 @@ public class OptionsController implements Initializable {
         if (RAMs.size() < 1) {
             loadingTab.setDisable(true);
         } else {
-            codeStore.setItems(RAMs);
+            codeStore.setItems(FXCollections.observableArrayList(RAMs));
             codeStore.setValue(mediator.getMachine().getCodeStore());
             startingAddress.textProperty().addListener((observable, oldValue, newValue) ->
                 setStartingAddressTooltip());
@@ -689,7 +690,7 @@ public class OptionsController implements Initializable {
                 CPUSimConstants.DIALOG_CHANNEL,
                 CPUSimConstants.FILE_CHANNEL);
 
-        ObservableList<Microinstruction> ios = mediator.getMachine().getMicros("io");
+        List<Microinstruction> ios = mediator.getMachine().getMicros("io");
         for (int i = 0; i < ios.size(); i++) {
             IOChannel channel = ((IO) ios.get(i)).getConnection();
             if (channel instanceof FileChannel) {

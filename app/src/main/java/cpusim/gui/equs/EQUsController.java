@@ -314,7 +314,7 @@ public class EQUsController implements Initializable {
 
 
         // Set current EQUs
-        ObservableList<EQU> equs = mediator.getMachine().getEQUs();
+        List<EQU> equs = mediator.getMachine().getEQUs();
         ObservableList<EQU> data = equsTable.getItems();
         for (EQU equ : equs) {
             data.add((EQU) (equ.clone()));

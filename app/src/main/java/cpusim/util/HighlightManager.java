@@ -68,7 +68,7 @@ public class HighlightManager implements ChangeListener<Machine.StateWrapper>
      */
     public void setRegisterRAMPairs(ObservableList<RegisterRAMPair> newPairs) {
         highlightingPairs.clear();
-        ObservableList rams = mediator.getMachine().getModule("rams");
+        List<?> rams = mediator.getMachine().getModule("rams");
         for (Object ram : rams) {
             highlightingPairs.put((RAM) ram, new Vector<>());
         }
@@ -97,7 +97,7 @@ public class HighlightManager implements ChangeListener<Machine.StateWrapper>
      * the machine via the Modules Dialog.
      */
     public void updatePairsForNewRegistersAndRAMs() {
-        ObservableList rams = mediator.getMachine().getModule("rams");
+        List<?> rams = mediator.getMachine().getModule("rams");
 
         //update pairs for new RAMs
         for (Object ram : rams) {
@@ -115,7 +115,7 @@ public class HighlightManager implements ChangeListener<Machine.StateWrapper>
         }
 
         //update pairs for deleted Registers
-        ObservableList allRegisters = mediator.getMachine().getAllRegisters();
+        List<?> allRegisters = mediator.getMachine().getAllRegisters();
         for (Vector<RegisterRAMPair> pairs : highlightingPairs.values()) {
             for (int i = pairs.size() - 1; i >= 0; i--) {
                 RegisterRAMPair pair = pairs.elementAt(i);

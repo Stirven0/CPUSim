@@ -40,6 +40,7 @@ import javafx.util.Callback;
 
 import java.io.IOException;
 import java.net.URL;
+import java.util.List;
 import java.util.ResourceBundle;
 
 /**
@@ -55,7 +56,7 @@ public class IncrementTableController
     @FXML TableColumn<Increment,ConditionBit> carryBit;
     @FXML TableColumn<Increment,Long> delta;
 
-    private ObservableList currentMicros;
+    private List currentMicros;
     private Increment prototype;
 
     /**
@@ -127,7 +128,7 @@ public class IncrementTableController
                     public TableCell<Increment, Register> call(
                             TableColumn<Increment, Register> setStringTableColumn) {
                         return new ComboBoxTableCell<Increment,Register>(
-                                machine.getAllRegisters());
+                                FXCollections.observableArrayList(machine.getAllRegisters()));
                     }
                 };
 
@@ -239,7 +240,7 @@ public class IncrementTableController
      * getter for the current Increment Microinstructions.
      * @return a list of current microinstructions.
      */
-    public ObservableList getCurrentMicros()
+    public List getCurrentMicros()
     {
         return currentMicros;
     }

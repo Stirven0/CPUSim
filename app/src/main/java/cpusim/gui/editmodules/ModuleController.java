@@ -18,7 +18,7 @@ import cpusim.model.Module;
 import cpusim.model.module.Register;
 import cpusim.model.module.RegisterArray;
 
-import javafx.collections.ObservableList;
+import java.util.List;
 import javafx.scene.Node;
 import javafx.scene.control.TableView;
 
@@ -115,7 +115,7 @@ public abstract class ModuleController
      * It does not check for validity
      * @param clones the clones that will be set to the new array.
      */
-    public abstract void setClones(ObservableList clones);
+    public abstract void setClones(List clones);
 
     /**
      * check if the given list of micro instructions have valid values.
@@ -145,7 +145,7 @@ public abstract class ModuleController
      */
     public Module[] createClones()
     {
-        ObservableList<? extends Module> currentModules = getCurrentModules();
+        List<? extends Module> currentModules = getCurrentModules();
         Module[] clones = (Module[])
                 Array.newInstance(this.getModuleClass(), currentModules.size());
         for (int i = 0; i < currentModules.size(); i++) {
@@ -227,7 +227,7 @@ public abstract class ModuleController
      *
      * @return a list of the current modules
      */
-    public abstract ObservableList<? extends Module> getCurrentModules();
+    public abstract List<? extends Module> getCurrentModules();
 
     /**
      * checks if new modules of this class can be created.

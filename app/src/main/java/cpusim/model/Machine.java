@@ -44,7 +44,11 @@ import javafx.collections.ObservableList;
 import javafx.concurrent.Task;
 
 import java.io.Serializable;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Set;
+import java.util.Vector;
 
 /**
  * This file contains the class for Machines created using CPU Sim
@@ -105,25 +109,26 @@ public class Machine extends Module implements Serializable, CPUSimConstants {
     /**
      * the hardware modules making up the machine
      */
-    private ObservableList<Register> registers;
-    private ObservableList<RegisterArray> registerArrays;
-    private ObservableList<ConditionBit> conditionBits;
-    private ObservableList<RAM> rams;
+    private List<Register> registers;
+    private List<RegisterArray> registerArrays;
+    private List<ConditionBit> conditionBits;
+    private List<RAM> rams;
 
     /**
      * the current state of the machine, defined by enum state
      * and associated Object value
      */
-    private SimpleObjectProperty<StateWrapper> wrappedState;
+    private StateWrapper wrappedStateField;
+    private SimpleObjectProperty<StateWrapper> wrappedStateProperty;
 
     // Machine instructions
     private List<MachineInstruction> instructions;
     // EQUs
-    private ObservableList<EQU> EQUs;
+    private List<EQU> EQUs;
     // key = micro name, value = list of microinstructions
-    private HashMap<String, ObservableList<Microinstruction>> microMap;
+    private HashMap<String, List<Microinstruction>> microMap;
     // key = module name, value = list of modules
-    private HashMap<String, ObservableList<? extends Module>> moduleMap;
+    private HashMap<String, List<? extends Module>> moduleMap;
     // Control unit for keeping track of index of micro within machine instruction
     private ControlUnit controlUnit;
     // The machine's fetch sequence
@@ -138,9 +143,11 @@ public class Machine extends Module implements Serializable, CPUSimConstants {
     // Address to start when loading RAM with a program
     private int startingAddressForLoading;
     // RAM where the code store resides
-    private SimpleObjectProperty<RAM> codeStore;
+    private RAM codeStoreField;
+    private SimpleObjectProperty<RAM> codeStoreProperty;
     // True if bit indexing starts of the right side, false if on the left
-    private SimpleBooleanProperty indexFromRight;
+    private boolean indexFromRightField;
+    private SimpleBooleanProperty indexFromRightProperty;
     // Register used for stopping at break points--initially null
     private Register programCounter;
     // true if the machine just halted due to a breakpoint.  It is used to turn off the
@@ -154,18 +161,18 @@ public class Machine extends Module implements Serializable, CPUSimConstants {
      */
     public Machine(String name) {
         super(name);
-        registers = FXCollections.observableArrayList();
-        registerArrays = FXCollections.observableArrayList();
-        conditionBits = FXCollections.observableArrayList();
-        rams = FXCollections.observableArrayList();
-        wrappedState = new SimpleObjectProperty<>(this, "machine state", new
-                StateWrapper(State.NEVER_RUN, ""));
+        registers = new ArrayList<>();
+        registerArrays = new ArrayList<>();
+        conditionBits = new ArrayList<>();
+        rams = new ArrayList<>();
+        wrappedStateField = new StateWrapper(State.NEVER_RUN, "");
+        wrappedStateProperty = null;
 
         moduleMap = new HashMap<>();
         microMap = new HashMap<>();
 
         instructions = new ArrayList<>();
-        EQUs = FXCollections.observableArrayList(new ArrayList<EQU>());
+        EQUs = new ArrayList<>();
         fields = new ArrayList<>();
         punctChars = getDefaultPunctChars();
 
@@ -175,8 +182,10 @@ public class Machine extends Module implements Serializable, CPUSimConstants {
 
         startingAddressForLoading = 0;
         programCounter = PLACE_HOLDER_REGISTER;
-        codeStore = new SimpleObjectProperty<>(null);
-        indexFromRight = new SimpleBooleanProperty(true); //conventional indexing order
+        codeStoreField = null;
+        codeStoreProperty = null;
+        indexFromRightField = true; //conventional indexing order
+        indexFromRightProperty = null;
         justBroke = false;
         initializeModuleMap();
         initializeMicroMap();
@@ -195,7 +204,9 @@ public class Machine extends Module implements Serializable, CPUSimConstants {
      */
     public Machine(String name, boolean indexFromLeft) {
         this(name);
-        indexFromRight.set(!indexFromLeft);
+        indexFromRightField = !indexFromLeft;
+        if (indexFromRightProperty != null)
+            indexFromRightProperty.set(indexFromRightField);
     }
 
     /**
@@ -288,7 +299,7 @@ public class Machine extends Module implements Serializable, CPUSimConstants {
      * @return - the wrapped state of the machine.
      */
     private StateWrapper getStateWrapper() {
-        return wrappedState.get();
+        return wrappedStateField;
     }
 
     /**
@@ -299,8 +310,9 @@ public class Machine extends Module implements Serializable, CPUSimConstants {
      * @param newValue - The new state's value.
      */
     public void setState(State newState, Object newValue) {
-        StateWrapper stateWrapper = new StateWrapper(newState, newValue);
-        this.wrappedState.set(stateWrapper);
+        wrappedStateField = new StateWrapper(newState, newValue);
+        if (wrappedStateProperty != null)
+            wrappedStateProperty.set(wrappedStateField);
     }
 
     /**
@@ -309,7 +321,11 @@ public class Machine extends Module implements Serializable, CPUSimConstants {
      * @return - the state Simple Object Property.
      */
     public SimpleObjectProperty<StateWrapper> stateProperty() {
-        return this.wrappedState;
+        if (wrappedStateProperty == null) {
+            wrappedStateProperty = new SimpleObjectProperty<>(this, "machine state", wrappedStateField);
+            wrappedStateProperty.addListener((obs, old, nue) -> wrappedStateField = nue);
+        }
+        return wrappedStateProperty;
     }
 
     /**
@@ -404,9 +420,9 @@ public class Machine extends Module implements Serializable, CPUSimConstants {
      * A getter method for all module objects
      *
      * @param moduleType a String that describes the type of module
-     * @return a Vector object
+     * @return a List object
      */
-    public ObservableList<? extends Module> getModule(String moduleType) {
+    public List<? extends Module> getModule(String moduleType) {
         return moduleMap.get(moduleType);
     }
 
@@ -414,9 +430,9 @@ public class Machine extends Module implements Serializable, CPUSimConstants {
      * A getter method for all microinstructions
      *
      * @param micro a String that describes the microinstruction type
-     * @return a Vector object
+     * @return a List object
      */
-    public ObservableList<Microinstruction> getMicros(String micro) {
+    public List<Microinstruction> getMicros(String micro) {
         return microMap.get(micro);
     }
 
@@ -424,7 +440,7 @@ public class Machine extends Module implements Serializable, CPUSimConstants {
         return instructions;
     }
 
-    public ObservableList<EQU> getEQUs() {
+    public List<EQU> getEQUs() {
         return EQUs;
     }
 
@@ -438,23 +454,31 @@ public class Machine extends Module implements Serializable, CPUSimConstants {
     }
 
     public SimpleObjectProperty<RAM> getCodeStoreProperty() {
-        return codeStore;
+        if (codeStoreProperty == null) {
+            codeStoreProperty = new SimpleObjectProperty<>(this, "codeStore", codeStoreField);
+            codeStoreProperty.addListener((obs, old, nue) -> codeStoreField = nue);
+        }
+        return codeStoreProperty;
     }
 
     public boolean getIndexFromRight() {
-        return indexFromRight.get();
+        return indexFromRightField;
     }
 
     public void setIndexFromRight(boolean b) {
-        indexFromRight.set(b);
+        indexFromRightField = b;
+        if (indexFromRightProperty != null)
+            indexFromRightProperty.set(b);
     }
 
     public RAM getCodeStore() {
-        return codeStore.get();
+        return codeStoreField;
     }
 
     public void setCodeStore(RAM r) {
-        codeStore.set(r);
+        codeStoreField = r;
+        if (codeStoreProperty != null)
+            codeStoreProperty.set(r);
     }
 
     public void setStartingAddressForLoading(int add) {
@@ -479,7 +503,7 @@ public class Machine extends Module implements Serializable, CPUSimConstants {
 
     private void initializeMicroMap() {
         for (String aMicroClass : MICRO_CLASSES)
-            microMap.put(aMicroClass, FXCollections.observableArrayList(new ArrayList<>()));
+            microMap.put(aMicroClass, new ArrayList<>());
         microMap.get("end").add(new End(this));
         microMap.get("comment").add(new Comment());
     }
@@ -531,8 +555,8 @@ public class Machine extends Module implements Serializable, CPUSimConstants {
     //-----------------------------------
     // returns a new Vector containing all the registers of the machine
     // with the registers coming from register arrays at the end of the vector.
-    public ObservableList<Register> getAllRegisters() {
-        ObservableList<Register> allRegisters = FXCollections.observableArrayList();
+    public List<Register> getAllRegisters() {
+        List<Register> allRegisters = new ArrayList<>();
 
         //clones the registers into a different observable list
         //this may cause an error when run (I'm not sure if it should be
@@ -542,7 +566,7 @@ public class Machine extends Module implements Serializable, CPUSimConstants {
         }
 
         for (RegisterArray registerArray : registerArrays) {
-            ObservableList<Register> registers = registerArray.registers();
+            List<Register> registers = registerArray.registers();
             for (Register register : registers) {
                 allRegisters.add(register);
             }
@@ -553,8 +577,8 @@ public class Machine extends Module implements Serializable, CPUSimConstants {
     //-----------------------------------
     // returns a new observable list containing all the RAMs of the machine.
     @SuppressWarnings("unchecked")
-    public ObservableList<RAM> getAllRAMs() {
-        return (ObservableList<RAM>) getModule("rams");
+    public List<RAM> getAllRAMs() {
+        return (List<RAM>) getModule("rams");
     }
 
     //-------------------------------
@@ -565,7 +589,7 @@ public class Machine extends Module implements Serializable, CPUSimConstants {
 
     //-------------------------------
     // updates global EQUs
-    public void setEQUs(ObservableList<EQU> newEQUs) {
+    public void setEQUs(List<EQU> newEQUs) {
         EQUs = newEQUs;
     }
 
@@ -574,15 +598,13 @@ public class Machine extends Module implements Serializable, CPUSimConstants {
     public void setRegisters(Vector<Register> newRegisters) {
         for (Register oldRegister : registers) {
             if (!newRegisters.contains(oldRegister)) {
-                HashMap microsThatUseIt = getMicrosThatUse(oldRegister);
-                Set e = microsThatUseIt.keySet();
-                for (Object anE : e) {
-                    //get next micro
-                    Microinstruction micro = (Microinstruction) anE;
+                HashMap<Microinstruction, List<Microinstruction>> microsThatUseIt = getMicrosThatUse(oldRegister);
+                Set<Microinstruction> e = microsThatUseIt.keySet();
+                for (Microinstruction micro : e) {
                     //remove it from all machine instructions
                     removeAllOccurencesOf(micro);
                     //also remove the microinstruction from its list.
-                    ((ObservableList) microsThatUseIt.get(micro)).remove(micro);
+                    microsThatUseIt.get(micro).remove(micro);
                 }
             }
         }
@@ -604,14 +626,12 @@ public class Machine extends Module implements Serializable, CPUSimConstants {
     public void setRegisterArrays(Vector<RegisterArray> newRegisterArrays) {
         for (RegisterArray oldArray : registerArrays) {
             if (!newRegisterArrays.contains(oldArray)) {
-                HashMap<Microinstruction, ObservableList<Microinstruction>>
+                HashMap<Microinstruction, List<Microinstruction>>
                         microsThatUseIt
                         = getMicrosThatUse(oldArray);
-                Set e = microsThatUseIt.keySet();
-                for (Object anE : e) {
+                Set<Microinstruction> e = microsThatUseIt.keySet();
+                for (Microinstruction micro : e) {
                     //get next micro; should be transferRtoA or transferAtoR
-                    Microinstruction micro =
-                            (Microinstruction) anE;
                     //remove it from all machine instructions
                     removeAllOccurencesOf(micro);
                     //also remove the micro from the list of micros of that type.
@@ -637,13 +657,13 @@ public class Machine extends Module implements Serializable, CPUSimConstants {
     // returns a HashMap whose keys consist of all microinstructions that
     // use m and such that the value associated with each key is the List
     // of microinstructions that contains the key.
-    public HashMap<Microinstruction, ObservableList<Microinstruction>> getMicrosThatUse
+    public HashMap<Microinstruction, List<Microinstruction>> getMicrosThatUse
     (Module m) {
-        HashMap<Microinstruction, ObservableList<Microinstruction>> result =
+        HashMap<Microinstruction, List<Microinstruction>> result =
                 new HashMap<>();
 
         for (String aMicroClass : MICRO_CLASSES) {
-            ObservableList<Microinstruction> v = microMap.get(aMicroClass);
+            List<Microinstruction> v = microMap.get(aMicroClass);
             for (int i = v.size() - 1; i >= 0; i--) {
                 Microinstruction micro = v.get(i);
                 if (micro.uses(m)) {
@@ -658,7 +678,7 @@ public class Machine extends Module implements Serializable, CPUSimConstants {
     //-------------------------------
     // updates the End microinstruction
     public void setEnd(End end) {
-        ObservableList<Microinstruction> ends = microMap.get("end");
+        List<Microinstruction> ends = microMap.get("end");
         ends.clear();
         ends.add(end);
     }
@@ -718,10 +738,10 @@ public class Machine extends Module implements Serializable, CPUSimConstants {
     //-------------------------------
     // updates the given vector of micros of a given class, but first deletes
     // all references to a deleted micro
-    public void setMicros(String microClass, ObservableList<Microinstruction> newMicros) {
+    public void setMicros(String microClass, List<Microinstruction> newMicros) {
         //first delete all references in machine instructions
         // to any old micros not in the new list
-        ObservableList<Microinstruction> oldMicros = microMap.get(microClass);
+        List<Microinstruction> oldMicros = microMap.get(microClass);
         for (Microinstruction oldMicro : oldMicros) {
             if (!newMicros.contains(oldMicro)) {
                 removeAllOccurencesOf(oldMicro);
@@ -737,7 +757,7 @@ public class Machine extends Module implements Serializable, CPUSimConstants {
     // of micros for this machine
     public boolean contains(Microinstruction micro) {
         for (String microClass : MICRO_CLASSES) {
-            ObservableList v = microMap.get(microClass);
+            List<Microinstruction> v = microMap.get(microClass);
             if (v.contains(micro)) {
                 return true;
             }
@@ -748,8 +768,8 @@ public class Machine extends Module implements Serializable, CPUSimConstants {
     //--------------------------------
     // resetAllChannels
     public void resetAllChannels() {
-        ObservableList ios = getMicros("io");
-        for (Object io : ios) {
+        List<Microinstruction> ios = getMicros("io");
+        for (Microinstruction io : ios) {
             ((IO) io).getConnection().reset();
         }
     }
@@ -757,8 +777,6 @@ public class Machine extends Module implements Serializable, CPUSimConstants {
     //--------------------------------
     // JRL (11.3.00) clearAllRegisters
     public void clearAllRegisters() {
-        ObservableList<Register> registers =
-                (ObservableList<Register>) getModule("registers");
         for (Register register : registers) {
             register.clear();
         }
@@ -931,7 +949,7 @@ public class Machine extends Module implements Serializable, CPUSimConstants {
                             // it's the start of a machine cycle
                             if (getCodeStore().breakAtAddress((int)programCounter.getValue())
                                     && ! justBroke) {
-                                RAMLocation breakLocation = codeStore.get().data().get((int)
+                                RAMLocation breakLocation = codeStoreField.data().get((int)
                                         programCounter.getValue());
                                 setState(Machine.State.BREAK, breakLocation);
                                 runMode = RunModes.STOP;
@@ -995,7 +1013,7 @@ public class Machine extends Module implements Serializable, CPUSimConstants {
                             ((boolean) getStateWrapper().getValue()) == true) ||
                             getStateWrapper().getState() == Machine.State
                                     .EXCEPTION_THROWN) {
-                        ObservableList<Microinstruction> ios = getMicros("io");
+                        List<Microinstruction> ios = getMicros("io");
                         for (int i = 0; i < ios.size(); i++) {
                             IOChannel channel = ((IO) ios.get(i)).getConnection();
                             if ((channel instanceof FileChannel) &&
@@ -1074,8 +1092,8 @@ public class Machine extends Module implements Serializable, CPUSimConstants {
     // haltBitsThatAreSet: returns a Vector of all condition bits
     // specified by all Halt micros have value 1
 
-    public Vector haltBitsThatAreSet() {
-        Vector<ConditionBit> result = new Vector<ConditionBit>();
+    public Vector<ConditionBit> haltBitsThatAreSet() {
+        Vector<ConditionBit> result = new Vector<>();
         for (int i = 0; i < getModule("conditionBits").size(); i++) {
             ConditionBit condBit = conditionBits.get(i);
             if (condBit.getHalt() && condBit.isSet()) {
@@ -1085,7 +1103,7 @@ public class Machine extends Module implements Serializable, CPUSimConstants {
         return result;
     }
 
-    public ObservableList<Register> getRegisters() {
+    public List<Register> getRegisters() {
         return registers;
     }
 

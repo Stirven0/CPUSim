@@ -38,6 +38,7 @@ import javafx.util.Callback;
 
 import java.io.IOException;
 import java.net.URL;
+import java.util.List;
 import java.util.ResourceBundle;
 
 /**
@@ -51,7 +52,7 @@ public class IOTableController
     @FXML TableColumn<IO,Register> buffer;
     @FXML TableColumn<IO,String> direction;
 
-    private ObservableList currentMicros;
+    private List currentMicros;
     private IO prototype;
 
     /**
@@ -128,7 +129,7 @@ public class IOTableController
                     public TableCell<IO, Register> call(
                             TableColumn<IO, Register> setStringTableColumn) {
                         return new ComboBoxTableCell<IO,Register>(
-                                machine.getAllRegisters());
+                                FXCollections.observableArrayList(machine.getAllRegisters()));
                     }
                 };
         Callback<TableColumn<IO,String>,TableCell<IO,String>> cellDircFactory =
@@ -226,7 +227,7 @@ public class IOTableController
      * getter for the current IO Microinstructions.
      * @return a list of current microinstructions.
      */
-    public ObservableList getCurrentMicros()
+    public List getCurrentMicros()
     {
         return currentMicros;
     }

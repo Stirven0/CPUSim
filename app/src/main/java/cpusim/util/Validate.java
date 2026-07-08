@@ -1247,7 +1247,7 @@ public class Validate {
         //		shift, logical, set, test, and the 3 transfers
         //Shifts and logicals are special since registers used
         //by them must be the same widths.
-        ObservableList<Microinstruction> shifts = machine.getMicros("shift");
+        List<Microinstruction> shifts = machine.getMicros("shift");
         for (Microinstruction shift1 : shifts) {
             Shift shift = (Shift) shift1;
             Register source = shift.getSource();
@@ -1269,7 +1269,7 @@ public class Validate {
                 );
             }
         }
-        ObservableList<Microinstruction> logicals = machine.getMicros(
+        List<Microinstruction> logicals = machine.getMicros(
             "logical"
         );
         for (Microinstruction logical1 : logicals) {
@@ -1297,7 +1297,7 @@ public class Validate {
                 );
             }
         }
-        ObservableList<Microinstruction> sets = machine.getMicros("set");
+        List<Microinstruction> sets = machine.getMicros("set");
         for (Microinstruction set1 : sets) {
             CpusimSet set = (CpusimSet) set1;
             int newWidth = (Integer) newWidths.get(set.getRegister());
@@ -1313,7 +1313,7 @@ public class Validate {
                 );
             }
         }
-        ObservableList<Microinstruction> tests = machine.getMicros("test");
+        List<Microinstruction> tests = machine.getMicros("test");
         for (Microinstruction test1 : tests) {
             Test test = (Test) test1;
             int newWidth = (Integer) newWidths.get(test.getRegister());
@@ -1329,7 +1329,7 @@ public class Validate {
                 );
             }
         }
-        ObservableList<Microinstruction> transferRtoRs = machine.getMicros(
+        List<Microinstruction> transferRtoRs = machine.getMicros(
             "transferRtoR"
         );
         for (Microinstruction transferRtoR : transferRtoRs) {
@@ -1355,7 +1355,7 @@ public class Validate {
                 );
             }
         }
-        ObservableList<Microinstruction> transferRtoAs = machine.getMicros(
+        List<Microinstruction> transferRtoAs = machine.getMicros(
             "transferRtoA"
         );
         for (Microinstruction transferRtoA : transferRtoAs) {
@@ -1385,7 +1385,7 @@ public class Validate {
                 );
             }
         }
-        ObservableList<Microinstruction> transferAtoRs = machine.getMicros(
+        List<Microinstruction> transferAtoRs = machine.getMicros(
             "transferAtoR"
         );
         for (Microinstruction transferAtoR : transferAtoRs) {
@@ -1538,7 +1538,7 @@ public class Validate {
 
         //now go through all transfers to see if width changes will make them
         //invalid
-        ObservableList<Microinstruction> transferAtoRs = machine.getMicros(
+        List<Microinstruction> transferAtoRs = machine.getMicros(
             "transferAtoR"
         );
         for (Microinstruction transferAtoR : transferAtoRs) {
@@ -1556,7 +1556,7 @@ public class Validate {
                 );
             }
         }
-        ObservableList<Microinstruction> transferRtoAs = machine.getMicros(
+        List<Microinstruction> transferRtoAs = machine.getMicros(
             "transferRtoA"
         );
         for (Microinstruction transferRtoA : transferRtoAs) {
@@ -1724,9 +1724,9 @@ public class Validate {
      */
     public static void readOnlyRegistersAreImmutable(
         Register[] registers,
-        ObservableList transferAtoRs,
-        ObservableList transferRtoRs,
-        ObservableList setCondBits
+        List transferAtoRs,
+        List transferRtoRs,
+        List setCondBits
     ) {
         List readOnlyRegisters = new ArrayList<String>();
         for (int i = 0; i < registers.length; i++) {

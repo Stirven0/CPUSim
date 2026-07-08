@@ -20,6 +20,7 @@ import cpusim.model.module.Register;
 import cpusim.model.module.RegisterArray;
 import cpusim.util.Validate;
 import cpusim.util.ValidationException;
+import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.EventHandler;
 import javafx.fxml.FXML;
@@ -34,6 +35,7 @@ import javafx.util.Callback;
 
 import java.io.IOException;
 import java.net.URL;
+import java.util.List;
 import java.util.ResourceBundle;
 
 /**
@@ -52,7 +54,7 @@ public class TransferRtoATableController
     @FXML TableColumn<TransferRtoA,Integer> indexStart;
     @FXML TableColumn<TransferRtoA,Integer> indexNumBits;
 
-    private ObservableList currentMicros;
+    private List currentMicros;
     private TransferRtoA prototype;
 
     /**
@@ -136,7 +138,7 @@ public class TransferRtoATableController
                     public TableCell<TransferRtoA,Register> call(
                             TableColumn<TransferRtoA, Register> setStringTableColumn) {
                         return new ComboBoxTableCell<TransferRtoA,Register>(
-                                machine.getAllRegisters()
+                                FXCollections.observableArrayList(machine.getAllRegisters())
                         );
                     }
                 };
@@ -148,7 +150,7 @@ public class TransferRtoATableController
                     public TableCell<TransferRtoA,RegisterArray> call(
                             TableColumn<TransferRtoA, RegisterArray> setStringTableColumn) {
                         return new ComboBoxTableCell<TransferRtoA,RegisterArray>(
-                                (ObservableList<RegisterArray>)machine.getModule("registerArrays")
+                                FXCollections.observableArrayList((List<RegisterArray>)machine.getModule("registerArrays"))
                         );
                     }
                 };
@@ -308,7 +310,7 @@ public class TransferRtoATableController
      * getter for the current TranferRtoA Microinstructions.
      * @return a list of current microinstructions.
      */
-    public ObservableList getCurrentMicros()
+    public List getCurrentMicros()
     {
         return currentMicros;
     }

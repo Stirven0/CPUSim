@@ -37,6 +37,7 @@ import javafx.util.Callback;
 
 import java.io.IOException;
 import java.net.URL;
+import java.util.List;
 import java.util.ResourceBundle;
 
 /**
@@ -51,7 +52,7 @@ public class MemoryAccessTableController
     @FXML TableColumn<MemoryAccess,Register> data;
     @FXML TableColumn<MemoryAccess,Register> address;
 
-    private ObservableList currentMicros;
+    private List currentMicros;
     private MemoryAccess prototype;
 
     /**
@@ -118,7 +119,7 @@ public class MemoryAccessTableController
                     public TableCell<MemoryAccess, Register> call(
                             TableColumn<MemoryAccess, Register> setStringTableColumn) {
                         return new ComboBoxTableCell<MemoryAccess,Register>(
-                                machine.getAllRegisters());
+                                FXCollections.observableArrayList(machine.getAllRegisters()));
                     }
                 };
         Callback<TableColumn<MemoryAccess,String>,TableCell<MemoryAccess,String>> cellDircFactory =
@@ -140,7 +141,7 @@ public class MemoryAccessTableController
                     public TableCell<MemoryAccess, RAM> call(
                             TableColumn<MemoryAccess, RAM> setStringTableColumn) {
                         return new ComboBoxTableCell<MemoryAccess,RAM>(
-                                machine.getAllRAMs()
+                                FXCollections.observableArrayList(machine.getAllRAMs())
                                 );
                     }
                 };
@@ -238,7 +239,7 @@ public class MemoryAccessTableController
      * getter for the current MemoryAccess Microinstructions.
      * @return a list of current microinstructions.
      */
-    public ObservableList getCurrentMicros()
+    public List getCurrentMicros()
     {
         return currentMicros;
     }

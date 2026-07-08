@@ -32,6 +32,7 @@ import javafx.util.Callback;
 
 import java.io.IOException;
 import java.net.URL;
+import java.util.List;
 import java.util.ResourceBundle;
 
 /**
@@ -44,7 +45,7 @@ public class RAMsTableController
     @FXML TableColumn<RAM,Integer> length;
     @FXML TableColumn<RAM,Integer> cellSize;
 
-    private ObservableList<RAM> currentRAMs;
+    private List<RAM> currentRAMs;
     private RAM prototype;
 
     /**
@@ -173,7 +174,7 @@ public class RAMsTableController
      * getter for the current hardware module
      * @return the current hardware module
      */
-    public ObservableList getCurrentModules()
+    public List getCurrentModules()
     {
         return currentRAMs;
     }
@@ -204,7 +205,7 @@ public class RAMsTableController
      *
      * @param newClones Object array containing new set of clones
      */
-    public void setClones(ObservableList newClones)
+    public void setClones(List newClones)
     {
         RAM[] rams = new RAM[newClones.size()];
         for (int i = 0; i < newClones.size(); i++) {

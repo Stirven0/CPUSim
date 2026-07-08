@@ -39,6 +39,7 @@ import javafx.util.Callback;
 
 import java.io.IOException;
 import java.net.URL;
+import java.util.List;
 import java.util.ResourceBundle;
 
 /**
@@ -56,7 +57,7 @@ public class ArithmeticTableController
     @FXML TableColumn<Arithmetic,ConditionBit> overflowBit;
     @FXML TableColumn<Arithmetic,ConditionBit> carryBit;
 
-    private ObservableList currentMicros;
+    private List currentMicros;
     private Arithmetic prototype;
 
     /**
@@ -142,7 +143,7 @@ public class ArithmeticTableController
                     public TableCell<Arithmetic, Register> call(
                             TableColumn<Arithmetic, Register> setStringTableColumn) {
                         return new ComboBoxTableCell<Arithmetic,Register>(
-                                machine.getAllRegisters());
+                                FXCollections.observableArrayList(machine.getAllRegisters()));
                     }
                 };
 
@@ -276,7 +277,7 @@ public class ArithmeticTableController
      * getter for the current Arithmetic Microinstructions.
      * @return a list of current microinstructions.
      */
-    public ObservableList getCurrentMicros()
+    public List getCurrentMicros()
     {
         return currentMicros;
     }

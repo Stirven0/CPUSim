@@ -31,7 +31,6 @@ import cpusim.model.microinstruction.IO;
 import cpusim.util.LoadException;
 import cpusim.xml.MachineReader;
 import javafx.application.Application;
-import javafx.collections.ObservableList;
 import org.xml.sax.SAXParseException;
 import java.io.File;
 import java.util.List;
@@ -146,7 +145,7 @@ public class Main {
 
         //update all io micros with non-file channels
         //to input/output to the command line
-        ObservableList<Microinstruction> ioMicros = machine.getMicros("io");
+        List<Microinstruction> ioMicros = machine.getMicros("io");
         BufferedChannel commandLineChannel = new BufferedChannel(new CommandLineChannel());
         for(Microinstruction io : ioMicros) {
             if(! (((IO) io).getConnection() instanceof FileChannel))

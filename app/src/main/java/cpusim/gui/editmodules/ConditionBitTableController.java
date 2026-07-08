@@ -37,6 +37,7 @@ import javafx.util.Callback;
 
 import java.io.IOException;
 import java.net.URL;
+import java.util.List;
 import java.util.ResourceBundle;
 import java.util.Vector;
 
@@ -56,7 +57,7 @@ public class ConditionBitTableController extends ModuleController implements Ini
     @FXML TableColumn<ConditionBit,Integer> bit;
     @FXML TableColumn<ConditionBit,Boolean> halt;
 
-    private ObservableList currentModules;
+    private List currentModules;
     private RegistersTableController registerController;
     private RegisterArrayTableController arrayController;
     ObservableList registerList;
@@ -272,7 +273,7 @@ public class ConditionBitTableController extends ModuleController implements Ini
      * getter for the current hardware module
      * @return the current hardware module
      */
-    public ObservableList getCurrentModules()
+    public List getCurrentModules()
     {
         return currentModules;
     }
@@ -305,7 +306,7 @@ public class ConditionBitTableController extends ModuleController implements Ini
      *
      * @param newClones Object array containing new set of clones
      */
-    public void setClones(ObservableList newClones)
+    public void setClones(List newClones)
     {
         ConditionBit[] condBits = new ConditionBit[newClones.size()];
         for (int i = 0; i < newClones.size(); i++) {

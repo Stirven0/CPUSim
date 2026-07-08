@@ -167,13 +167,13 @@ public class MachineHTMLWriter
     // the PrintWriter
     public void writeMachineInHTML(Machine machine, PrintWriter out)
     {
-        ObservableList[]  moduleVectors = {
+        List<?>[]  moduleVectors = {
             machine.getModule("registers"),
             machine.getModule("registerArrays"),
             machine.getModule("conditionBits"),
             machine.getModule("rams")
         };
-        ObservableList[] microVectors = {
+        List<?>[] microVectors = {
             machine.getMicros("set"),
             machine.getMicros("test"),
             machine.getMicros("increment"),
@@ -277,7 +277,7 @@ public class MachineHTMLWriter
                 + HEADER_SUFFIX);
         out.println("<TR><TD><B>Name</B></TD><TD><B>Value</B></TD></TR>");
         out.println();
-        ObservableList<EQU> EQUs = machine.getEQUs();
+        List<EQU> EQUs = machine.getEQUs();
         if (EQUs.size() == 0)
             out.println("<TR VALIGN=\"middle\"><TD COLSPAN=\"2\">" +
                     "<CENTER>(none)</CENTER></TD></TR>");

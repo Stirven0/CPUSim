@@ -241,13 +241,13 @@ public class MachineWriter
     // The module windows are the open windows for registers and rams
     public void writeMachine(Machine machine, String name, ObservableList<RegisterRAMPair> rrPairs, PrintWriter out)
     {
-        ObservableList[] moduleVectors = {
+        List<?>[] moduleVectors = {
             machine.getModule("registers"),
             machine.getModule("registerArrays"),
             machine.getModule("conditionBits"),
             machine.getModule("rams")
         };
-        ObservableList[] microVectors = {
+        List<?>[] microVectors = {
             machine.getMicros("set"),
             machine.getMicros("test"),
             machine.getMicros("increment"),
@@ -293,7 +293,7 @@ public class MachineWriter
         HashSet<FileChannel> fileChannelSet = new HashSet<FileChannel>();
         out.println();
         out.println("\t<!--............. FileChannels .................-->");
-        ObservableList ios = machine.getMicros("io");
+        List<?> ios = machine.getMicros("io");
         for (int i = 0; i < ios.size(); i++) {
             IOChannel channel = ((IO) ios.get(i)).getConnection();
             if (channel instanceof FileChannel)
@@ -353,7 +353,7 @@ public class MachineWriter
         out.println();
         out.println("\t<!--............. global equs ..................-->");
 
-        ObservableList EQUs = machine.getEQUs();
+        List<?> EQUs = machine.getEQUs();
         if (EQUs.size() == 0)
             out.println("\t<!-- none -->");
         else

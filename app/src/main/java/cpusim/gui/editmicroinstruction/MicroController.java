@@ -18,6 +18,8 @@ import cpusim.Mediator;
 import cpusim.model.Microinstruction;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+
+import java.util.List;
 import javafx.scene.Node;
 import javafx.scene.control.TableView;
 
@@ -142,7 +144,7 @@ public abstract class MicroController
      */
     public Object[] createClones()
     {
-        ObservableList currentMicros = getCurrentMicros();
+        List currentMicros = getCurrentMicros();
         Microinstruction[] clones = (Microinstruction[])Array.newInstance(
                 this.getMicroClass(), currentMicros.size());
         for (int i = 0; i < currentMicros.size(); i++) {
@@ -246,7 +248,7 @@ public abstract class MicroController
      *
      * @return a list of the current microinsturctions
      */
-    public abstract ObservableList getCurrentMicros();
+    public abstract List getCurrentMicros();
 
     /**
      * checks if new micros of this class can be created.

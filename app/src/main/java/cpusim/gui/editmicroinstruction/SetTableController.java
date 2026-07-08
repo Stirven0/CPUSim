@@ -31,6 +31,7 @@ import cpusim.model.microinstruction.CpusimSet;
 import cpusim.model.module.Register;
 import cpusim.util.Validate;
 import cpusim.util.ValidationException;
+import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.EventHandler;
 import javafx.fxml.FXML;
@@ -60,7 +61,7 @@ public class SetTableController
     @FXML TableColumn<CpusimSet,Integer> numBits;
     @FXML TableColumn<CpusimSet,Long> value;
 
-    private ObservableList currentMicros;
+    private List currentMicros;
     private CpusimSet prototype;
 
     /**
@@ -142,7 +143,7 @@ public class SetTableController
                     public TableCell<CpusimSet, Register> call(
                             TableColumn<CpusimSet, Register> setStringTableColumn) {
                         return new ComboBoxTableCell<CpusimSet,Register>(
-                                machine.getAllRegisters());
+                                FXCollections.observableArrayList(machine.getAllRegisters()));
                     }
                 };
 
@@ -238,7 +239,7 @@ public class SetTableController
      * getter for the current Set Microinstructions.
      * @return a list of current microinstructions.
      */
-    public ObservableList getCurrentMicros()
+    public List getCurrentMicros()
     {
         return currentMicros;
     }

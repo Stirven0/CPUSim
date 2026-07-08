@@ -40,6 +40,7 @@ import javafx.util.Callback;
 
 import java.io.IOException;
 import java.net.URL;
+import java.util.List;
 import java.util.ResourceBundle;
 
 /**
@@ -52,7 +53,7 @@ public class SetCondBitTableController
     @FXML TableColumn<SetCondBit,ConditionBit> bit;
     @FXML TableColumn<SetCondBit,String> value;
 
-    private ObservableList currentMicros;
+    private List currentMicros;
     private SetCondBit prototype;
 
     /**
@@ -199,7 +200,7 @@ public class SetCondBitTableController
      * getter for the current SetCondBit Microinstructions.
      * @return a list of current microinstructions.
      */
-    public ObservableList getCurrentMicros()
+    public List getCurrentMicros()
     {
         return currentMicros;
     }

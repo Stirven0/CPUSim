@@ -35,6 +35,7 @@ import javafx.util.Callback;
 import java.io.IOException;
 import java.net.URL;
 import java.util.HashMap;
+import java.util.List;
 import java.util.ResourceBundle;
 
 /**
@@ -49,7 +50,7 @@ public class RegisterArrayTableController
     @FXML TableColumn<RegisterArray,Integer> length;
     @FXML TableColumn<RegisterArray,Integer> width;
 
-    private ObservableList currentModules;;
+    private List currentModules;
     private RegisterArray prototype;
     private ConditionBitTableController bitController;
 
@@ -195,7 +196,7 @@ public class RegisterArrayTableController
      * getter for the current hardware module
      * @return the current hardware module
      */
-    public ObservableList getCurrentModules()
+    public List getCurrentModules()
     {
         return currentModules;
     }
@@ -225,7 +226,7 @@ public class RegisterArrayTableController
      *
      * @param newClones Object array containing new set of clones
      */
-    public void setClones(ObservableList newClones)
+    public void setClones(List newClones)
     {
         RegisterArray[] registerArrays = new RegisterArray[newClones.size()];
         for (int i = 0; i < newClones.size(); i++) {

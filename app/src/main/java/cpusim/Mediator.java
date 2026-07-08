@@ -212,7 +212,7 @@ public class Mediator
      * PropertyChangeListener to each of them.
      */
     public void addPropertyChangeListenerToAllModules(ChangeListener listener) {
-        ObservableList registerList = machine.get().getModule("registers");
+        List<?> registerList = machine.get().getModule("registers");
         for (Object o : registerList) {
             Register register = (Register) o;
             register.valueProperty().removeListener(listener);
@@ -220,7 +220,7 @@ public class Mediator
             //is not currently a listener of the register
             register.valueProperty().addListener(listener);
         }
-        ObservableList arrays = machine.get().getModule("registerArrays");
+        List<?> arrays = machine.get().getModule("registerArrays");
         for (Object array : arrays) {
             ObservableList<Register> registers = ((RegisterArray) array).registers();
             for (Register register : registers) {
@@ -228,7 +228,7 @@ public class Mediator
                 register.valueProperty().addListener(listener);
             }
         }
-        ObservableList rams = machine.get().getModule("rams");
+        List<?> rams = machine.get().getModule("rams");
         for (Object o : rams) {
             RAM ram = (RAM) o;
             ram.dataProperty().removeListener(listener);
@@ -244,7 +244,7 @@ public class Mediator
         return this.desktopController;
     }
 
-    public ObservableList getModule(String moduleType) {
+    public List<?> getModule(String moduleType) {
         Machine machineObj = machine.get();
         return machineObj.getModule(moduleType);
     }

@@ -38,6 +38,7 @@ import javafx.util.Callback;
 
 import java.io.IOException;
 import java.net.URL;
+import java.util.List;
 import java.util.ResourceBundle;
 
 /**
@@ -52,7 +53,7 @@ public class LogicalTableController
     @FXML TableColumn<Logical,Register> destination;
     @FXML TableColumn<Logical,String> type;
 
-    private ObservableList currentMicros;
+    private List currentMicros;
     private Logical prototype;
 
     /**
@@ -133,7 +134,7 @@ public class LogicalTableController
                     public TableCell<Logical, Register> call(
                             TableColumn<Logical, Register> setStringTableColumn) {
                         return new ComboBoxTableCell<Logical,Register>(
-                                machine.getAllRegisters());
+                                FXCollections.observableArrayList(machine.getAllRegisters()));
                     }
                 };
 
@@ -230,7 +231,7 @@ public class LogicalTableController
      * getter for the current Logical Microinstructions.
      * @return a list of current microinstructions.
      */
-    public ObservableList getCurrentMicros()
+    public List getCurrentMicros()
     {
         return currentMicros;
     }

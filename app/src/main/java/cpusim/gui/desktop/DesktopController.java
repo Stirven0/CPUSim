@@ -2116,7 +2116,7 @@ public class DesktopController implements Initializable
         // if using the console for IO, then set the console's background to yellow
         // during input and set it to white during output and at the end.
         inRunningMode.addListener((arg0, wasDebugMode, nowDebugMode) -> {
-            ObservableList<Microinstruction> ios = mediator.getMachine().getMicros("io");
+            List<Microinstruction> ios = mediator.getMachine().getMicros("io");
             boolean consoleIsInputOrOutputChannel = false;
             for (Microinstruction micro : ios) {
                 IO io = (IO) micro;
